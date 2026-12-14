@@ -3,7 +3,6 @@
 
 @theme inline {
   --font-display: var(--font-lilita);
-  --font-board: var(--font-kalam);
   --font-receipt: var(--font-courier-prime);
   --font-cafe: var(--font-varela);
 
@@ -74,7 +73,8 @@ html.in-cafe::-webkit-scrollbar { display: none; }
   --ink-soft: #4a3729;
   --ink-muted: #75594a;
   --label: #a0482a;
-  --accent: #c4552f;
+  /* Dark enough to carry --screen text at 4.5:1. */
+  --accent: #be512c;
   --accent-hover: #ab4826;
   --screen: #fffaf3;
   --card: #ffffff;

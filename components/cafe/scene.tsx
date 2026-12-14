@@ -19,8 +19,9 @@
 
 import { useProgress } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, forwardRef, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, forwardRef, lazy, startTransition, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BackSide, Color, Mesh as ThreeMesh, NeutralToneMapping, Object3D, ShaderMaterial } from "three";
+import type { EffectComposer } from "postprocessing";
 import type { Group, Mesh, MeshBasicMaterial, PerspectiveCamera } from "three";
 import { INK, OUTLINE_THICKNESS } from "@/components/cafe/materials/toon";
 import { Ink, Toon } from "@/components/cafe/kit";
@@ -39,12 +40,13 @@ import Specials, { type SpecialItem } from "@/components/cafe/stations/specials"
 import Storefront from "@/components/cafe/stations/storefront";
 import Wall from "@/components/cafe/stations/wall";
 import { createPourMaterial, setFill } from "@/components/cafe/shaders/pour";
+import { compileEffects, compileShop, drawInSlices, uploadShop } from "@/components/cafe/warm-up";
 import { preloadCafeTextures } from "@/components/cafe/textures";
 import { projectsData } from "@/data/portfolio";
 import { drinkFor } from "@/lib/cafe/drinks";
 import { cupFill, layerIndexAt } from "@/lib/cafe/pour";
 import { packLines } from "@/lib/cafe/lines";
-import { isSlow, qualityFor } from "@/lib/cafe/quality";
+import { isSlow, qualityFor, type Quality } from "@/lib/cafe/quality";
 
 // Post-processing is its own chunk: phones and slow devices never fetch it.
 const Effects = lazy(() => import("@/components/cafe/effects"));
@@ -70,27 +72,80 @@ function LoadingReporter() {
   return null;
 }
 
+/** Neutral keeps the palette's colours as painted; the filmic curve greyed the pastels. */
+const TONE_MAPPING = NeutralToneMapping;
+
+/** Behind everything, until the sky dome covers it. */
+const SKY = "#bfe3f7";
+
 /** Continuous frames for this long, then draw only on demand. */
 const WARMUP_MS = 3500;
 /** The first part of a warm-up is shader compiles and uploads: not measured. */
 const SETTLE_MS = 1000;
 
 /**
- * Sets the canvas's pace. Each warm-up renders continuously and times its
- * frames; when it ends the canvas draws on demand (scroll asks for frames).
- * A slow warm-up reports onSlow, the scene steps down a rung, and the new
- * rung gets a warm-up of its own. Mounted with the shop, so loading time is
- * never measured.
+ * Sets the canvas's pace. The canvas starts paused; once the shop is warm
+ * (components/cafe/warm-up.ts) it renders continuously for a while and times
+ * its frames, then draws on demand (scroll asks for frames). A slow device
+ * reports onSlow, the scene steps down a rung, and the new rung is timed in
+ * turn. Mounted with the shop, so loading time is never measured.
  */
-function Pacing({ rung, measure, onSlow }: { rung: number; measure: boolean; onSlow: () => void }) {
+function Pacing({
+  rung,
+  quality,
+  next,
+  composer,
+  onReady,
+  onSlow,
+}: {
+  rung: number;
+  quality: Quality;
+  /** The rung below, compiled before stepping down to it. */
+  next: Quality;
+  composer: EffectComposer | null;
+  onReady?: () => void;
+  onSlow: () => void;
+}) {
   const setFrameloop = useThree((s) => s.setFrameloop);
   const invalidate = useThree((s) => s.invalidate);
+  const get = useThree((s) => s.get);
   const run = useRef({ start: 0, last: 0, times: [] as number[], done: false });
+  const warm = useRef(false);
+  const ready = useRef(onReady);
+  useEffect(() => {
+    ready.current = onReady;
+  }, [onReady]);
   useEffect(() => subscribeProgress(() => invalidate()), [invalidate]);
   useEffect(() => {
-    run.current = { start: 0, last: 0, times: [], done: false };
-    setFrameloop("always");
-  }, [rung, setFrameloop]);
+    // Post-processing is its own chunk: wait for it, so it warms up too.
+    if (quality.effects && !composer) return;
+    let live = true;
+    const begin = () => {
+      run.current = { start: 0, last: 0, times: [], done: false };
+      setFrameloop("always");
+    };
+    const warmUp = async () => {
+      const stage = get();
+      // Set first, so the warm-up covers the shadow pass too.
+      flagShadows(stage.scene, quality.shadows);
+      await Promise.all([
+        compileShop(stage, quality, TONE_MAPPING),
+        composer && compileEffects(stage, composer, stage.size),
+      ]);
+      if (live) await uploadShop(stage, () => live);
+      if (live) await drawInSlices(stage, quality, () => live);
+      if (!live) return;
+      warm.current = true;
+      begin();
+      ready.current?.();
+    };
+    // Lower rungs were compiled before the step down.
+    if (warm.current) begin();
+    else void warmUp();
+    return () => {
+      live = false;
+    };
+  }, [rung, quality, composer, get, setFrameloop]);
   useFrame(() => {
     const r = run.current;
     if (r.done) return;
@@ -105,7 +160,14 @@ function Pacing({ rung, measure, onSlow }: { rung: number; measure: boolean; onS
     if (now - r.start < WARMUP_MS) return;
     r.done = true;
     setFrameloop("demand");
-    if (measure && isSlow(r.times)) onSlow();
+    if (!quality.canDecline || !isSlow(r.times)) return;
+    // The rung below needs other programs, so they are compiled before the
+    // step down rather than during it. Pausing first means no frame is drawn
+    // with the old rung half taken apart.
+    void compileShop(get(), next, TONE_MAPPING).then(() => {
+      setFrameloop("never");
+      onSlow();
+    });
   });
   return null;
 }
@@ -510,6 +572,30 @@ function Sun({ shadows, mapSize }: { shadows: boolean; mapSize: number }) {
   );
 }
 
+/** Which meshes cast and receive the sun's shadow (see ShadowFlags). */
+function flagShadows(scene: Object3D, enabled: boolean) {
+  // Moving figures are marked noShadow: their shadows would force the
+  // shadow map to redraw every frame. They keep soft blob shadows instead.
+  const skip = new Set<Object3D>();
+  scene.traverse((obj) => {
+    if (obj.userData.noShadow) obj.traverse((child) => skip.add(child));
+  });
+  scene.traverse((obj) => {
+    if (!(obj instanceof ThreeMesh)) return;
+    if (skip.has(obj)) {
+      obj.castShadow = false;
+      obj.receiveShadow = false;
+      return;
+    }
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    // Custom shaders (ink outlines, the pour, the sky) are left out: an
+    // outline hull would fatten every shadow.
+    const solid = obj.name !== "sky" && mats.every((m) => !m.transparent && !(m instanceof ShaderMaterial));
+    obj.castShadow = enabled && solid;
+    obj.receiveShadow = enabled && solid;
+  });
+}
+
 /**
  * Turns shadows on for every solid mesh, including model pieces that load
  * later. Glass and other transparent surfaces neither cast nor receive, and
@@ -529,26 +615,7 @@ function ShadowFlags({ enabled }: { enabled: boolean }) {
     scene.traverse(() => count++);
     if (count === seen.current) return;
     seen.current = count;
-    // Moving figures are marked noShadow: their shadows would force the
-    // shadow map to redraw every frame. They keep soft blob shadows instead.
-    const skip = new Set<Object3D>();
-    scene.traverse((obj) => {
-      if (obj.userData.noShadow) obj.traverse((child) => skip.add(child));
-    });
-    scene.traverse((obj) => {
-      if (!(obj instanceof ThreeMesh)) return;
-      if (skip.has(obj)) {
-        obj.castShadow = false;
-        obj.receiveShadow = false;
-        return;
-      }
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      // Custom shaders (ink outlines, the pour, the sky) are left out: an
-      // outline hull would fatten every shadow.
-      const solid = obj.name !== "sky" && mats.every((m) => !m.transparent && !(m instanceof ShaderMaterial));
-      obj.castShadow = enabled && solid;
-      obj.receiveShadow = enabled && solid;
-    });
+    flagShadows(scene, enabled);
     requestShadowUpdate();
   });
   useEffect(() => {
@@ -637,31 +704,51 @@ function SkyDome() {
 // Fetch the painted textures alongside the fonts, before Shop suspends on them.
 preloadCafeTextures();
 
+/**
+ * The shop, put up one piece at a time. Built in a single pass it held the
+ * page for the better part of a second; the pieces are mounted in their own
+ * tasks instead, and `children` (the pacing) arrives once all of them are in.
+ */
 function Shop({
   specials,
   lampLights,
   still,
+  children,
 }: {
   specials: SpecialItem[];
   lampLights: boolean;
   still: boolean;
+  children: ReactNode;
 }) {
+  const pieces = [
+    <SkyDome key="sky" />,
+    <City key="city" />,
+    <CityLife key="city-life" still={still} busy={lampLights} />,
+    <Regulars key="regulars" still={still} />,
+    <Model key="room" name="room" fallback={<Room lampLights={lampLights} />} />,
+    <Model key="brew-bar" name="brew-bar" fallback={<BrewBar />} />,
+    <Barista key="barista" />,
+    <Storefront key="storefront" />,
+    <MenuBoard key="menu-board" />,
+    <Wall key="wall" />,
+    <Roastery key="roastery" />,
+    <Checkout key="checkout" />,
+    <Specials key="specials" items={specials} />,
+    <SignatureCups key="cups" />,
+  ];
+  const [up, setUp] = useState(1);
+  const done = up >= pieces.length;
+  useEffect(() => {
+    if (done) return;
+    // A transition, so a piece still waiting on its font or texture leaves
+    // the ones already up in place.
+    const timer = setTimeout(() => startTransition(() => setUp((n) => n + 1)), 0);
+    return () => clearTimeout(timer);
+  }, [up, done]);
   return (
     <>
-      <SkyDome />
-      <City />
-      <CityLife still={still} busy={lampLights} />
-      <Regulars still={still} />
-      <Model name="room" fallback={<Room lampLights={lampLights} />} />
-      <Model name="brew-bar" fallback={<BrewBar />} />
-      <Barista />
-      <Storefront />
-      <MenuBoard />
-      <Wall />
-      <Roastery />
-      <Checkout />
-      <Specials items={specials} />
-      <SignatureCups />
+      {pieces.slice(0, up)}
+      {done && children}
     </>
   );
 }
@@ -678,19 +765,20 @@ export default function CafeScene({
   onReady?: () => void;
 }) {
   const [declines, setDeclines] = useState(0);
+  const [composer, setComposer] = useState<EffectComposer | null>(null);
   const quality = qualityFor({ light, declines });
   return (
-    <div aria-hidden className="fixed inset-0" data-quality-rung={declines}>
+    // The sky's colour, for anyone who skips the intro before the first frame.
+    <div aria-hidden className="fixed inset-0" style={{ background: SKY }} data-quality-rung={declines}>
       <Canvas
         shadows="percentage"
-        // Neutral tone mapping keeps the palette's colours as painted; the
-        // filmic curve greyed the pastels.
-        gl={{ toneMapping: NeutralToneMapping }}
+        gl={{ toneMapping: TONE_MAPPING }}
         camera={{ fov: BASE_FOV, position: [...STATIONS[0].camera.position] }}
         dpr={quality.dpr}
-        onCreated={() => onReady?.()}
+        // Paused until Pacing has warmed the shop up.
+        frameloop="never"
       >
-        <color attach="background" args={["#bfe3f7"]} />
+        <color attach="background" args={[SKY]} />
         {/* Daylight: a strong, soft fill (cool sky above, peach bounce
             below) under a warm sun, so shade stays bright and tinted
             instead of going grey. */}
@@ -703,12 +791,20 @@ export default function CafeScene({
         <ViewShift cut={cut} />
         {/* Fonts for the 3D text load first; the intro covers the wait. */}
         <Suspense fallback={null}>
-          <Shop specials={specials} lampLights={quality.effects} still={cut} />
-          <Pacing rung={declines} measure={quality.canDecline} onSlow={() => setDeclines((n) => n + 1)} />
+          <Shop specials={specials} lampLights={quality.effects} still={cut}>
+            <Pacing
+              rung={declines}
+              quality={quality}
+              next={qualityFor({ light, declines: declines + 1 })}
+              composer={composer}
+              onReady={onReady}
+              onSlow={() => setDeclines((n) => n + 1)}
+            />
+          </Shop>
         </Suspense>
         {quality.effects && (
           <Suspense fallback={null}>
-            <Effects />
+            <Effects composerRef={setComposer} />
           </Suspense>
         )}
       </Canvas>

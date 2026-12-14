@@ -9,9 +9,9 @@
 // their own repeat, so the pixels upload to the GPU only once.
 // ============================================================
 
-import { useTexture } from "@react-three/drei";
+import { useLoader } from "@react-three/fiber";
 import { useMemo } from "react";
-import { NoColorSpace, RepeatWrapping, SRGBColorSpace, type Texture } from "three";
+import { NoColorSpace, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from "three";
 
 export const TEXTURES = {
   /** Light oak floorboards; one tile = 2 m × 2 m. */
@@ -89,7 +89,9 @@ const copies = new Map<string, Texture>();
 
 /** Loads a café texture (suspends until ready) and repeats it x × y times. */
 export function useCafeTexture(name: TextureName, x = 1, y = 1): Texture {
-  const base = useTexture(TEXTURES[name]);
+  // Not drei's useTexture: that uploads the original straight away, and only
+  // the copy below is ever drawn, so every image went to the GPU twice.
+  const base = useLoader(TextureLoader, TEXTURES[name]);
   return useMemo(() => {
     const key = `${base.uuid}|${x}|${y}`;
     const cached = copies.get(key);
@@ -107,5 +109,5 @@ export function useCafeTexture(name: TextureName, x = 1, y = 1): Texture {
 
 /** Start every download as soon as the scene module loads. */
 export function preloadCafeTextures() {
-  Object.values(TEXTURES).forEach((url) => useTexture.preload(url));
+  Object.values(TEXTURES).forEach((url) => useLoader.preload(TextureLoader, url));
 }

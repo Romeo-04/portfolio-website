@@ -15,7 +15,6 @@ import {
   type SkillTier,
   testimonialsData,
 } from "@/data/portfolio";
-import type { GithubRepo } from "@/lib/github";
 
 // ============================================================
 // QUICK ORDER MENU
@@ -86,14 +85,16 @@ function Ticket({ project, withShot = false }: { project: Project; withShot?: bo
         {/* No-break space before each dot so a wrapped line never starts with "·". */}
         <p className="menu-meta mt-2">{project.techStack.join(" · ")}</p>
         {/* Highlights stay in the page for search and no-JS readers, folded away. */}
-        <details className="menu-details">
-          <summary>Highlights</summary>
-          <ul>
-            {project.description.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </details>
+        {project.description.length > 0 && (
+          <details className="menu-details">
+            <summary>Highlights</summary>
+            <ul>
+              {project.description.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        )}
         <p className="menu-actions">
           <button type="button" data-project={project.slug} className="ticket-open">
             Open project <ArrowRight size={14} />
@@ -114,7 +115,7 @@ function Ticket({ project, withShot = false }: { project: Project; withShot?: bo
   );
 }
 
-export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] }) {
+export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
   const signature = projectsData.filter((p) => p.featured);
   const shelf = projectsData.filter((p) => !p.featured);
 
@@ -221,20 +222,7 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
         {specials.length === 0 ? (
           <p className="menu-text">Sold out — check back soon.</p>
         ) : (
-          <ul className="menu-list">
-            {specials.map((r) => (
-              <li key={r.id}>
-                <a href={r.url} target="_blank" rel="noopener noreferrer" className="menu-list-title menu-link">
-                  {r.displayName} <External size={14} />
-                </a>
-                {(r.description || r.language) && (
-                  <span className="menu-meta">
-                    {[r.description, r.language].filter(Boolean).join(" · ")}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          specials.map((p) => <Ticket key={p.slug} project={p} />)
         )}
       </Section>
 

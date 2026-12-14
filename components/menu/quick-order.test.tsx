@@ -8,6 +8,7 @@ import {
   projectsData,
   skillsData,
 } from "@/data/portfolio";
+import { specialProject } from "@/lib/cafe/specials";
 import type { GithubRepo } from "@/lib/github";
 
 const decode = (html: string) =>
@@ -66,8 +67,9 @@ describe("QuickOrderMenu", () => {
       url: "https://github.com/Romeo-04/tessera", homepage: null, language: "Python",
       topics: [], stars: 0, forks: 0, pushedAt: "2026-10-04T00:00:00Z",
     };
-    const withRepo = renderToStaticMarkup(<QuickOrderMenu specials={[repo]} />);
+    const withRepo = renderToStaticMarkup(<QuickOrderMenu specials={[specialProject(repo)]} />);
     expect(withRepo).toContain("Tessera");
+    expect(withRepo).toContain('data-project="repo-tessera"');
     expect(withRepo).not.toContain("Sold out");
   });
 });

@@ -4,23 +4,34 @@
 // Which project's pop-up is open, and where it was opened from (the rect
 // of the card, cup or link that was clicked), so the sheet can grow out of
 // that spot and shrink back into it. Any part of the page can open it: the
-// station panel, the Quick Order menu, or a cup in the 3D café.
+// station panel, the Quick Order menu, or a cup or book in the 3D café.
 // ============================================================
 
-import { projectsData } from "@/data/portfolio";
+import { projectsData, type Project } from "@/data/portfolio";
 
 export type Origin = { x: number; y: number; w: number; h: number };
 export type SheetState = { slug: string; origin: Origin | null } | null;
 
-/** Featured projects first, then the shelf: the order prev/next walks. */
-export const SHEET_ORDER: readonly string[] = [
+const MENU: readonly Project[] = [
   ...projectsData.filter((p) => p.featured),
   ...projectsData.filter((p) => !p.featured),
-].map((p) => p.slug);
+];
+let projects = MENU;
 
 let state: SheetState = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((fn) => fn());
+
+/** Every project with a pop-up, in the order prev/next walks: featured
+ *  projects, then the shelf, then the GitHub specials. */
+export function sheetProjects(): readonly Project[] {
+  return projects;
+}
+
+/** Add the GitHub specials, which are only known once the page has loaded. */
+export function setSpecials(specials: readonly Project[]): void {
+  projects = [...MENU, ...specials];
+}
 
 export function getSheet(): SheetState {
   return state;
@@ -33,7 +44,7 @@ export function subscribeSheet(fn: () => void): () => void {
 
 /** Open a project's sheet. Unknown slugs are ignored. */
 export function openProject(slug: string, origin: Origin | null = null): void {
-  if (!SHEET_ORDER.includes(slug)) return;
+  if (!projects.some((p) => p.slug === slug)) return;
   state = { slug, origin };
   emit();
 }
@@ -46,10 +57,10 @@ export function closeProject(): void {
 
 /** The slug `step` places away from `slug`, wrapping around both ends. */
 export function stepSlug(slug: string, step: number): string {
-  const i = SHEET_ORDER.indexOf(slug);
+  const i = projects.findIndex((p) => p.slug === slug);
   if (i < 0) return slug;
-  const n = SHEET_ORDER.length;
-  return SHEET_ORDER[(((i + step) % n) + n) % n];
+  const n = projects.length;
+  return projects[(((i + step) % n) + n) % n].slug;
 }
 
 /** Move the open sheet to a neighbouring project, keeping its origin. */

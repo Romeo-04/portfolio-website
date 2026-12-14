@@ -1,8 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { projectsData } from "@/data/portfolio";
-import { SHEET_ORDER, closeProject, getSheet, openProject, stepProject, stepSlug, subscribeSheet } from "./project-sheet";
+import {
+  closeProject,
+  getSheet,
+  openProject,
+  setSpecials,
+  sheetProjects,
+  stepProject,
+  stepSlug,
+  subscribeSheet,
+} from "./project-sheet";
 
-afterEach(() => closeProject());
+const SHEET_ORDER = sheetProjects().map((p) => p.slug);
+
+afterEach(() => {
+  closeProject();
+  setSpecials([]);
+});
 
 describe("project sheet", () => {
   it("orders featured projects before the shelf", () => {
@@ -26,6 +40,17 @@ describe("project sheet", () => {
   it("ignores unknown projects", () => {
     openProject("not-a-project");
     expect(getSheet()).toBeNull();
+  });
+
+  it("opens the GitHub specials once they are known, after every other project", () => {
+    const special = { ...projectsData[0], slug: "repo-tessera", title: "Tessera", featured: false };
+    openProject(special.slug);
+    expect(getSheet()).toBeNull();
+    setSpecials([special]);
+    openProject(special.slug);
+    expect(getSheet()?.slug).toBe(special.slug);
+    expect(stepSlug(special.slug, -1)).toBe(SHEET_ORDER[SHEET_ORDER.length - 1]);
+    expect(stepSlug(special.slug, 1)).toBe(SHEET_ORDER[0]);
   });
 
   it("steps through projects and wraps at both ends", () => {

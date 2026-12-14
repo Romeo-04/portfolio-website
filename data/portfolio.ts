@@ -216,7 +216,7 @@ export interface Screenshot {
   height: number;
 }
 
-/** Screenshots stored as public/projects/<slug>/1.webp, 2.webp, ... in order. */
+/** Screenshots stored as public/projects/<slug>/1.webp, 2.webp, ... in order. Featured projects also have a 640px-wide thumb.webp of the first, for the menu. */
 function shots(slug: string, size: [number, number], alts: string[]): Screenshot[] {
   return alts.map((alt, i) => ({ src: `/projects/${slug}/${i + 1}.webp`, alt, width: size[0], height: size[1] }));
 }

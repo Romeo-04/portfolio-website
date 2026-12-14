@@ -65,14 +65,14 @@ export default function Hud({ reduced }: { reduced: boolean }) {
         onClick={() => complete && setSecretOpen(true)}
         aria-label={
           complete
-            ? "Loyalty card full: open your secret drink"
-            : `Loyalty card: ${stamps.length} of ${STATIONS.length} stamps`
+            ? `Loyalty card ${stamps.length}/${STATIONS.length} full: open your secret drink`
+            : `Loyalty card ${stamps.length}/${STATIONS.length} stamps`
         }
         aria-disabled={!complete}
         className={`hud-card ${complete ? "is-complete" : ""}`}
       >
         <span className="hud-card-label">
-          <span className="hud-card-name">Loyalty card</span>
+          <span className="hud-card-name">Loyalty card</span>{" "}
           <span className="hud-card-count">
             {stamps.length}/{STATIONS.length}
           </span>
@@ -93,7 +93,7 @@ export default function Hud({ reduced }: { reduced: boolean }) {
             type="button"
             onClick={() => goTo(s.id, { immediate: reduced })}
             aria-current={i === current ? "step" : undefined}
-            aria-label={s.label}
+            title={s.label}
             className={`hud-nav-item ${stamps.includes(s.id) ? "is-visited" : ""}`}
           >
             {s.short}

@@ -70,6 +70,12 @@ describe("portfolio data", () => {
     }
   });
 
+  it("has a menu thumbnail for every featured project with screenshots", () => {
+    for (const p of projectsData.filter((x) => x.featured && x.screenshots?.length)) {
+      expect(existsSync(join(process.cwd(), "public/projects", p.slug, "thumb.webp")), p.slug).toBe(true);
+    }
+  });
+
   it("keeps the exclusion list lower-case", () => {
     for (const name of githubExclude) expect(name).toBe(name.toLowerCase());
   });

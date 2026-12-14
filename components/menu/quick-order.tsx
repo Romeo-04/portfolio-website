@@ -1,4 +1,5 @@
 import DrinkIllustration from "@/components/menu/drink-illustration";
+import MenuNav from "@/components/menu/menu-nav";
 import { ArrowRight, Code, Document, External, Mail } from "@/components/ui/icons";
 import {
   aboutData,
@@ -14,7 +15,6 @@ import {
   type SkillTier,
   testimonialsData,
 } from "@/data/portfolio";
-import type { GithubRepo } from "@/lib/github";
 
 // ============================================================
 // QUICK ORDER MENU
@@ -57,28 +57,55 @@ function Section({
   );
 }
 
-function Ticket({ project }: { project: Project }) {
+/** `first`: on phones this ticket's screenshot is the largest thing on arrival, so it loads at once. */
+function Ticket({ project, withShot = false, first = false }: { project: Project; withShot?: boolean; first?: boolean }) {
+  const shot = withShot ? project.screenshots?.[0] : undefined;
   return (
     <article id={`menu-${project.slug}`} className="menu-ticket">
-      <span aria-hidden className="menu-ticket-cup">
-        <DrinkIllustration project={project} size={36} />
-      </span>
+      {shot && (
+        // A pointer shortcut into the sheet; keyboard users have "Open project".
+        <button type="button" data-project={project.slug} tabIndex={-1} className="menu-ticket-shot">
+          {/* eslint-disable-next-line @next/next/no-img-element -- rendered in tests outside Next */}
+          <img
+            src={shot.src}
+            srcSet={`/projects/${project.slug}/thumb.webp 640w, ${shot.src} ${shot.width}w`}
+            sizes="(max-width: 767px) calc(100vw - 80px), 400px"
+            alt={shot.alt}
+            width={shot.width}
+            height={shot.height}
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : undefined}
+            decoding="async"
+          />
+        </button>
+      )}
+      {/* The cup sits beside the title only, so the text below gets the full width. */}
+      <div className="menu-ticket-head">
+        <span aria-hidden className="menu-ticket-cup">
+          <DrinkIllustration project={project} size={30} />
+        </span>
+        <div className="min-w-0">
+          <h3 className="menu-h3">{project.title}</h3>
+          <p className="menu-meta">
+            {project.role} · {project.category}
+          </p>
+        </div>
+      </div>
       <div className="min-w-0">
-        <h3 className="menu-h3">{project.title}</h3>
-        <p className="menu-meta">
-          {project.role} · {project.category}
-        </p>
-        <p className="menu-text mt-2">{project.pitch}</p>
-        <p className="menu-meta mt-2 normal-case tracking-normal">{project.techStack.join(" · ")}</p>
+        <p className="menu-text">{project.pitch}</p>
+        {/* No-break space before each dot so a wrapped line never starts with "·". */}
+        <p className="menu-meta mt-2">{project.techStack.join(" · ")}</p>
         {/* Highlights stay in the page for search and no-JS readers, folded away. */}
-        <details className="menu-details">
-          <summary>Highlights</summary>
-          <ul>
-            {project.description.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </details>
+        {project.description.length > 0 && (
+          <details className="menu-details">
+            <summary>Highlights</summary>
+            <ul>
+              {project.description.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </details>
+        )}
         <p className="menu-actions">
           <button type="button" data-project={project.slug} className="ticket-open">
             Open project <ArrowRight size={14} />
@@ -99,21 +126,38 @@ function Ticket({ project }: { project: Project }) {
   );
 }
 
-export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] }) {
+export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
   const signature = projectsData.filter((p) => p.featured);
   const shelf = projectsData.filter((p) => !p.featured);
 
   return (
     <div className="menu">
       <header id="menu-top" className="menu-header">
-        <p className="menu-label">Quick order</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- small portrait, rendered in tests outside Next */}
+        <img src="/portrait.webp" alt={personalInfo.name} width={96} height={96} decoding="async" className="menu-portrait" />
         <h1 className="font-display menu-h1">{personalInfo.name}</h1>
-        <p className="menu-role">{personalInfo.role}</p>
-        <p className="menu-text mt-2">{personalInfo.tagline}</p>
+        <p className="menu-role">
+          {personalInfo.role} · {personalInfo.school}
+        </p>
+        <p className="menu-text menu-tagline">{personalInfo.tagline}</p>
+        <p className="menu-status">
+          <span aria-hidden className="menu-status-dot" />
+          Open to {aboutData.currently.aimingFor.toLowerCase()}
+        </p>
+        <div className="menu-hero-actions">
+          <a href={`mailto:${personalInfo.email}`} className="menu-cta menu-cta-primary">
+            <Mail size={16} /> Email me
+          </a>
+          <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="menu-cta">
+            <Document size={16} /> Résumé
+          </a>
+        </div>
       </header>
 
+      <MenuNav />
+
       <Section id="menu-drinks" title="Signature Drinks" station="brew-bar">
-        {signature.map((p) => <Ticket key={p.slug} project={p} />)}
+        {signature.map((p, i) => <Ticket key={p.slug} project={p} withShot first={i === 0} />)}
       </Section>
 
       <Section id="menu-shelf" title="The Shelf" station="brew-bar">
@@ -121,16 +165,12 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
       </Section>
 
       <Section id="menu-about" title="About the Barista" station="menu-board">
-        <div className="menu-about">
-          {/* eslint-disable-next-line @next/next/no-img-element -- small portrait, rendered in tests outside Next */}
-          <img src="/portrait.webp" alt={personalInfo.name} width={80} height={80} loading="lazy" decoding="async" className="menu-portrait" />
-          <div className="grid gap-3">
-            {aboutData.bio.map((para) => (
-              <p key={para} className="menu-text">
-                {para}
-              </p>
-            ))}
-          </div>
+        <div className="grid gap-3">
+          {aboutData.bio.map((para) => (
+            <p key={para} className="menu-text">
+              {para}
+            </p>
+          ))}
         </div>
       </Section>
 
@@ -173,7 +213,7 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
           {achievementsData.map((a) => (
             <li key={achievementName(a)}>
               <span className="menu-list-title">{achievementName(a)}</span>
-              <span className="menu-meta normal-case tracking-normal">
+              <span className="menu-meta">
                 {a.year} · {a.description}
               </span>
             </li>
@@ -181,7 +221,7 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
           {certificationsData.map((c) => (
             <li key={c.title}>
               <span className="menu-list-title">{c.title}</span>
-              <span className="menu-meta normal-case tracking-normal">
+              <span className="menu-meta">
                 {c.issued ? `${c.issuer} · ${c.issued}` : c.issuer}
               </span>
             </li>
@@ -193,20 +233,7 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
         {specials.length === 0 ? (
           <p className="menu-text">Sold out — check back soon.</p>
         ) : (
-          <ul className="menu-list">
-            {specials.map((r) => (
-              <li key={r.id}>
-                <a href={r.url} target="_blank" rel="noopener noreferrer" className="menu-list-title menu-link">
-                  {r.displayName} <External size={14} />
-                </a>
-                {(r.description || r.language) && (
-                  <span className="menu-meta normal-case tracking-normal">
-                    {[r.description, r.language].filter(Boolean).join(" · ")}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
+          specials.map((p) => <Ticket key={p.slug} project={p} />)
         )}
       </Section>
 

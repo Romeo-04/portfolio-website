@@ -12,13 +12,19 @@ import StationPanel from "@/components/cafe/station-panel";
 import type { SpecialItem } from "@/components/cafe/stations/specials";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ArrowRight, Close, Cup, MenuIcon } from "@/components/ui/icons";
-import { detectWebGL, isPhoneViewport, resolveMode } from "@/lib/cafe/mode";
-import { openProject, originOf } from "@/lib/cafe/project-sheet";
+import { detectWebGL, isPhoneViewport, resolveMode, wakeGpu } from "@/lib/cafe/mode";
+import { openProject, originOf, setSpecials } from "@/lib/cafe/project-sheet";
 import { openTestimonial } from "@/lib/cafe/testimonial-sheet";
 import { goTo, pauseScroll, startScroll } from "@/lib/cafe/scroll";
 import { STATIONS, menuTargetForHash, resolveHash } from "@/lib/cafe/stations";
 
-const CafeScene = dynamic(() => import("@/components/cafe/scene"), { ssr: false });
+const CafeScene = dynamic(
+  async () => {
+    const [scene] = await Promise.all([import("@/components/cafe/scene"), wakeGpu()]);
+    return scene;
+  },
+  { ssr: false },
+);
 
 // Browser capabilities don't change during a visit, so read them once.
 // null on the server: the SSR markup is the menu-as-page, which is also the
@@ -67,6 +73,9 @@ export default function CafeShell({ children, specials }: { children: ReactNode;
     }
     wasOpen.current = open;
   }, [open]);
+
+  // Give the shelf's repos a pop-up too.
+  useEffect(() => setSpecials(specials.map((s) => s.project)), [specials]);
 
   const mode = !caps ? "menu" : failed ? "closed" : resolveMode({ ...caps, entered });
   const inCafe = mode === "cafe";
@@ -166,9 +175,11 @@ export default function CafeShell({ children, specials }: { children: ReactNode;
             <Cup size={20} /> The café is closed today, so here is the menu.
           </p>
         )}
-        {caps?.phone && caps.webgl && (
-          <button type="button" onClick={() => setEntered(true)} className="menu-enter">
-            Step inside the café <ArrowRight />
+        {/* In the server's page too, holding its place unseen, so the menu
+            doesn't jump down when it appears. */}
+        {(!caps || (caps.phone && caps.webgl)) && (
+          <button type="button" onClick={() => setEntered(true)} className={`menu-enter md:hidden ${caps ? "" : "invisible"}`}>
+            <Cup size={18} /> Step inside the café <ArrowRight />
           </button>
         )}
         <div className="menu-paper">{children}</div>

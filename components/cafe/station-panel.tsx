@@ -29,19 +29,18 @@ import {
   projectsData,
   skillsData,
   tierLabels,
+  type Project,
   type SkillTier,
 } from "@/data/portfolio";
 import { openProject, originOf } from "@/lib/cafe/project-sheet";
 import { openTestimonial } from "@/lib/cafe/testimonial-sheet";
 import { getProgress, goTo, subscribeProgress } from "@/lib/cafe/scroll";
-import { setViewInset } from "@/lib/cafe/view-inset";
+import { setViewInset, setViewLift } from "@/lib/cafe/view-inset";
 import { ArrowRight, Code, Document, External, Mail, Minus, Phone } from "@/components/ui/icons";
 import { STATIONS, stationIndexAt, type StationId } from "@/lib/cafe/stations";
 
 /** The phone's width plus its left margin and a gap, in CSS px (see .station-panel). */
 const PANEL_SPACE = 388;
-/** Height of the HUD band across the top of a phone, in CSS px (see .hud-card). */
-const PHONE_HUD_SPACE = 64;
 
 /** A labelled group on the screen. */
 function Section({ label, children }: { label?: string; children: ReactNode }) {
@@ -65,10 +64,10 @@ function Chips({ items }: { items: string[] }) {
   );
 }
 
-function ProjectCard({ slug }: { slug: string }) {
-  const p = projectsData.find((x) => x.slug === slug)!;
+function ProjectCard({ project: p }: { project: Project }) {
   return (
-    <button type="button" onClick={(e) => openProject(p.slug, originOf(e.currentTarget))} className="panel-project" aria-label={`Open ${p.title}`}>
+    <button type="button" onClick={(e) => openProject(p.slug, originOf(e.currentTarget))} className="panel-project">
+      <span className="sr-only">Open </span>
       <span aria-hidden className="panel-swatch">
         <DrinkIllustration project={p} size={36} />
       </span>
@@ -146,8 +145,8 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
                       type="button"
                       onClick={(e) => openTestimonial(i, originOf(e.currentTarget))}
                       className="panel-project"
-                      aria-label={`Read ${t.placeholder ? "the reserved testimonial" : `${t.name}'s testimonial`}`}
                     >
+                      <span className="sr-only">Read the testimonial: </span>
                       <TestimonialAvatar t={t} size={36} />
                       <span className="min-w-0 flex-1">
                         <span className="panel-project-title">{t.name}</span>
@@ -195,7 +194,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               {projectsData
                 .filter((p) => p.featured)
                 .map((p) => (
-                  <ProjectCard key={p.slug} slug={p.slug} />
+                  <ProjectCard key={p.slug} project={p} />
                 ))}
             </div>
           </>
@@ -281,21 +280,16 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               {projectsData
                 .filter((p) => !p.featured)
                 .map((p) => (
-                  <ProjectCard key={p.slug} slug={p.slug} />
+                  <ProjectCard key={p.slug} project={p} />
                 ))}
             </div>
             {specials.length > 0 && (
               <Section label="Fresh on GitHub">
-                <ul className="panel-list">
-                  {specials.map((r) => (
-                    <li key={r.id}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold underline-offset-2 hover:underline">
-                        {r.name} <External size={14} className="opacity-60" />
-                      </a>
-                      {r.language && <span className="panel-meta">{r.language}</span>}
-                    </li>
+                <div className="panel-stack">
+                  {specials.map(({ project }) => (
+                    <ProjectCard key={project.slug} project={project} />
                   ))}
-                </ul>
+                </div>
               </Section>
             )}
           </>
@@ -344,36 +338,39 @@ export default function StationPanel({ specials, reduced }: { specials: SpecialI
     [],
   );
 
-  // Make room for the panel: the 3D view centres in the space beside it.
-  // On phones the panel is a bottom sheet, so the view centres in the strip
-  // between the HUD and the sheet's top edge, following the sheet's height.
+  // Make room for the panel: the 3D view centres in the space beside it,
+  // or, on phones, in the space above the bottom sheet.
   const open = !folded;
   const sheetRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 641px)").matches;
-    if (wide || !open) {
-      setViewInset(open && wide ? PANEL_SPACE / 2 : 0);
+    setViewInset(open && wide ? PANEL_SPACE / 2 : 0);
+    const sheet = sheetRef.current;
+    if (!open || wide || !sheet) {
+      setViewLift(0);
       return;
     }
-    const sheet = sheetRef.current;
-    if (!sheet) return;
-    const update = () => {
-      // From layout, not getBoundingClientRect: the sheet slides in on a
-      // transform, which would skew the first reading.
-      const top = window.innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight;
-      const freeCentre = (PHONE_HUD_SPACE + top) / 2;
-      setViewInset(0, Math.max(0, Math.round(window.innerHeight / 2 - freeCentre)));
+    const measure = () => {
+      // offsetTop ignores the sheet's entrance transform.
+      const top = sheet.offsetTop;
+      setViewLift(Math.max(0, Math.round((window.innerHeight - top) / 2)));
     };
-    update();
-    const ro = new ResizeObserver(update);
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(sheet);
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", update);
+      window.removeEventListener("resize", measure);
     };
   }, [open]);
-  useEffect(() => () => setViewInset(0), []);
+  useEffect(
+    () => () => {
+      setViewInset(0);
+      setViewLift(0);
+    },
+    [],
+  );
 
   const station = STATIONS[index];
   const { eyebrow, title, body } = content(station.id, specials, reduced);

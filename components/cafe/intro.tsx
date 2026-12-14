@@ -84,7 +84,9 @@ export default function Intro({
     let latched = 0;
     const tick = () => {
       const { active, total, progress } = getLoading();
-      const loaded = !readyRef.current ? 0 : total === 0 && !active ? null : progress;
+      // Files come first, then the shop warms up out of sight: the last tenth
+      // of the gauge waits for it.
+      const loaded = !readyRef.current ? Math.min(progress, 90) : total === 0 && !active ? null : progress;
       const v = gaugeValue(performance.now() - start, minMs, loaded);
       latched = Math.max(latched, v);
       setValue(latched);

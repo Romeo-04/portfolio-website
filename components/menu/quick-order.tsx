@@ -58,7 +58,8 @@ function Section({
   );
 }
 
-function Ticket({ project, withShot = false }: { project: Project; withShot?: boolean }) {
+/** `first`: on phones this ticket's screenshot is the largest thing on arrival, so it loads at once. */
+function Ticket({ project, withShot = false, first = false }: { project: Project; withShot?: boolean; first?: boolean }) {
   const shot = withShot ? project.screenshots?.[0] : undefined;
   return (
     <article id={`menu-${project.slug}`} className="menu-ticket">
@@ -66,7 +67,17 @@ function Ticket({ project, withShot = false }: { project: Project; withShot?: bo
         // A pointer shortcut into the sheet; keyboard users have "Open project".
         <button type="button" data-project={project.slug} tabIndex={-1} className="menu-ticket-shot">
           {/* eslint-disable-next-line @next/next/no-img-element -- rendered in tests outside Next */}
-          <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+          <img
+            src={shot.src}
+            srcSet={`/projects/${project.slug}/thumb.webp 640w, ${shot.src} ${shot.width}w`}
+            sizes="(max-width: 767px) calc(100vw - 80px), 400px"
+            alt={shot.alt}
+            width={shot.width}
+            height={shot.height}
+            loading={first ? "eager" : "lazy"}
+            fetchPriority={first ? "high" : undefined}
+            decoding="async"
+          />
         </button>
       )}
       {/* The cup sits beside the title only, so the text below gets the full width. */}
@@ -145,7 +156,7 @@ export default function QuickOrderMenu({ specials }: { specials: GithubRepo[] })
       <MenuNav />
 
       <Section id="menu-drinks" title="Signature Drinks" station="brew-bar">
-        {signature.map((p) => <Ticket key={p.slug} project={p} withShot />)}
+        {signature.map((p, i) => <Ticket key={p.slug} project={p} withShot first={i === 0} />)}
       </Section>
 
       <Section id="menu-shelf" title="The Shelf" station="brew-bar">

@@ -16,6 +16,7 @@
 // the bookshelf (specials station).
 // ============================================================
 
+import { LAMP_LIGHT } from "@/components/cafe/warm-up";
 import { Ink, Toon } from "@/components/cafe/kit";
 import { BRICK_TINT, BULB, CEDAR_TINT, CHARCOAL, CREAM, OAK, OAK_DARK } from "@/components/cafe/palette";
 import { ArtPrint, MarqueeJ, Plant, Planter, Railing, Sconce, Sofa, TableSet, RoundTable } from "@/components/cafe/props";
@@ -58,7 +59,7 @@ function Lamp({ position, light }: { position: V3; light: boolean }) {
         <sphereGeometry args={[0.08, 12, 8]} />
         <meshBasicMaterial color={BULB} toneMapped={false} />
       </mesh>
-      {light && <pointLight position={[0, -0.25, 0]} intensity={1.4} distance={6} decay={2} color="#ffcf8a" />}
+      {light && <pointLight name={LAMP_LIGHT} position={[0, -0.25, 0]} intensity={1.4} distance={6} decay={2} color="#ffcf8a" />}
     </group>
   );
 }

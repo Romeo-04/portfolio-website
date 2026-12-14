@@ -66,7 +66,8 @@ function Chips({ items }: { items: string[] }) {
 function ProjectCard({ slug }: { slug: string }) {
   const p = projectsData.find((x) => x.slug === slug)!;
   return (
-    <button type="button" onClick={(e) => openProject(p.slug, originOf(e.currentTarget))} className="panel-project" aria-label={`Open ${p.title}`}>
+    <button type="button" onClick={(e) => openProject(p.slug, originOf(e.currentTarget))} className="panel-project">
+      <span className="sr-only">Open </span>
       <span aria-hidden className="panel-swatch">
         <DrinkIllustration project={p} size={36} />
       </span>
@@ -144,8 +145,8 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
                       type="button"
                       onClick={(e) => openTestimonial(i, originOf(e.currentTarget))}
                       className="panel-project"
-                      aria-label={`Read ${t.placeholder ? "the reserved testimonial" : `${t.name}'s testimonial`}`}
                     >
+                      <span className="sr-only">Read the testimonial: </span>
                       <TestimonialAvatar t={t} size={36} />
                       <span className="min-w-0 flex-1">
                         <span className="panel-project-title">{t.name}</span>

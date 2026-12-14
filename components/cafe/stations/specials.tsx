@@ -6,8 +6,9 @@
 // A tall black bookshelf of colourful books fills the double-height wall,
 // after the user's reference. The visitor's recent GitHub repos are the
 // highlighted books at eye level: they pull out one after another as the
-// camera arrives, each with its name and language. With no repos, a
-// "Sold out" card sits on the shelf instead (spec section 5).
+// camera arrives, each with its name and language, and open the project's
+// pop-up when clicked, like the cups on the bar. With no repos, a "Sold out"
+// card sits on the shelf instead (spec section 5).
 // ============================================================
 
 import { useFrame } from "@react-three/fiber";
@@ -16,11 +17,13 @@ import { Color, Object3D, type Group, type InstancedMesh, type PointLight } from
 import { Ink, Toon } from "@/components/cafe/kit";
 import { Label } from "@/components/cafe/text3d";
 import { BOOK_COLORS, CHARCOAL } from "@/components/cafe/palette";
+import type { Project } from "@/data/portfolio";
 import { dwellT, trayOffset } from "@/lib/cafe/choreo";
+import { openProject } from "@/lib/cafe/project-sheet";
 import { getProgress } from "@/lib/cafe/scroll";
 import { STATIONS, stationYaw } from "@/lib/cafe/stations";
 
-export type SpecialItem = { id: number; name: string; language: string | null; url: string };
+export type SpecialItem = { project: Project; language: string | null };
 
 const [SX, , SZ] = STATIONS.find((s) => s.id === "specials")!.camera.target;
 
@@ -158,11 +161,23 @@ export default function Specials({ items }: { items: SpecialItem[] }) {
           const x = (i - (items.length - 1) / 2) * FEATURED_GAP;
           return (
             <group
-              key={item.id}
+              key={item.project.slug}
               ref={(g) => {
                 featured.current[i] = g;
               }}
               position={[x, rowY, -0.1]}
+              // Clicking a book or its tag opens the project, growing from the pointer.
+              onClick={(e) => {
+                e.stopPropagation();
+                openProject(item.project.slug, { x: e.nativeEvent.clientX - 30, y: e.nativeEvent.clientY - 30, w: 60, h: 60 });
+              }}
+              onPointerOver={(e) => {
+                e.stopPropagation();
+                document.body.style.cursor = "pointer";
+              }}
+              onPointerOut={() => {
+                document.body.style.cursor = "";
+              }}
             >
               <mesh position={[0, 0.2, 0]}>
                 <boxGeometry args={[FEATURED_W, 0.4, 0.28]} />
@@ -194,7 +209,7 @@ export default function Specials({ items }: { items: SpecialItem[] }) {
                   color="#1c1410"
                   position={[0, -0.022, 0.007]}
                 >
-                  {item.name}
+                  {item.project.title}
                 </Label>
                 <Label heavy font="body" fontSize={0.038} color="#7a3418" anchorY="top" position={[0, -0.04, 0.007]}>
                   {item.language ?? "Repo"}

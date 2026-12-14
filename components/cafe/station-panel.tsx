@@ -29,6 +29,7 @@ import {
   projectsData,
   skillsData,
   tierLabels,
+  type Project,
   type SkillTier,
 } from "@/data/portfolio";
 import { openProject, originOf } from "@/lib/cafe/project-sheet";
@@ -63,8 +64,7 @@ function Chips({ items }: { items: string[] }) {
   );
 }
 
-function ProjectCard({ slug }: { slug: string }) {
-  const p = projectsData.find((x) => x.slug === slug)!;
+function ProjectCard({ project: p }: { project: Project }) {
   return (
     <button type="button" onClick={(e) => openProject(p.slug, originOf(e.currentTarget))} className="panel-project">
       <span className="sr-only">Open </span>
@@ -194,7 +194,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               {projectsData
                 .filter((p) => p.featured)
                 .map((p) => (
-                  <ProjectCard key={p.slug} slug={p.slug} />
+                  <ProjectCard key={p.slug} project={p} />
                 ))}
             </div>
           </>
@@ -280,21 +280,16 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               {projectsData
                 .filter((p) => !p.featured)
                 .map((p) => (
-                  <ProjectCard key={p.slug} slug={p.slug} />
+                  <ProjectCard key={p.slug} project={p} />
                 ))}
             </div>
             {specials.length > 0 && (
               <Section label="Fresh on GitHub">
-                <ul className="panel-list">
-                  {specials.map((r) => (
-                    <li key={r.id}>
-                      <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold underline-offset-2 hover:underline">
-                        {r.name} <External size={14} className="opacity-60" />
-                      </a>
-                      {r.language && <span className="panel-meta">{r.language}</span>}
-                    </li>
+                <div className="panel-stack">
+                  {specials.map(({ project }) => (
+                    <ProjectCard key={project.slug} project={project} />
                   ))}
-                </ul>
+                </div>
               </Section>
             )}
           </>

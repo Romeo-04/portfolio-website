@@ -1,4 +1,5 @@
 import type { Project } from "@/data/portfolio";
+import { repoNotes } from "@/data/repo-notes";
 import { GITHUB_USERNAME, type GithubRepo } from "@/lib/github";
 
 // "Fresh from the oven": the most recently pushed repos that are not
@@ -32,4 +33,25 @@ export function selectSpecials(
     .filter((r) => !hidden.has(r.name.toLowerCase()))
     .sort((a, b) => timeOf(b.pushedAt) - timeOf(a.pushedAt))
     .slice(0, limit);
+}
+
+/**
+ * A shelf repo as a project, so it opens the same pop-up as the drinks. The
+ * "repo-" prefix keeps its slug clear of the ones in projectsData.
+ */
+export function specialProject(repo: GithubRepo): Project {
+  const note = repoNotes[repo.name.toLowerCase()];
+  return {
+    id: repo.id,
+    title: repo.displayName,
+    slug: `repo-${repo.name.toLowerCase()}`,
+    pitch: note?.pitch ?? repo.description ?? "Fresh on GitHub. The code has the full story.",
+    description: note?.description ?? [],
+    techStack: note?.techStack ?? (repo.language ? [repo.language] : []),
+    category: note?.category ?? repo.language ?? "Repo",
+    role: note?.role ?? "Fresh on GitHub",
+    featured: false,
+    demoUrl: note?.demoUrl ?? repo.homepage ?? "",
+    repoUrl: repo.url,
+  };
 }

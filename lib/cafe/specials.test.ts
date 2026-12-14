@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { drinkRepoNames, selectSpecials } from "@/lib/cafe/specials";
+import { projectsData } from "@/data/portfolio";
+import { repoNotes } from "@/data/repo-notes";
+import { drinkRepoNames, selectSpecials, specialProject } from "@/lib/cafe/specials";
 import type { GithubRepo } from "@/lib/github";
 
 const repo = (name: string, pushedAt: string): GithubRepo => ({
@@ -71,5 +73,28 @@ describe("selectSpecials", () => {
 
   it("returns an empty list when GitHub returned nothing", () => {
     expect(selectSpecials([], ["kislap"])).toEqual([]);
+  });
+});
+
+describe("specialProject", () => {
+  it("uses the repo's note when there is one", () => {
+    const p = specialProject(repo("Tessera", "2026-10-10T00:00:00Z"));
+    expect(p.slug).toBe("repo-tessera");
+    expect(p.pitch).toBe(repoNotes.tessera.pitch);
+    expect(p.demoUrl).toBe(repoNotes.tessera.demoUrl);
+    expect(p.repoUrl).toBe("https://github.com/Romeo-04/Tessera");
+  });
+
+  it("falls back to GitHub's own details for a repo without a note", () => {
+    const p = specialProject({ ...repo("brand-new", "2026-10-10T00:00:00Z"), description: "A thing", language: "Go", homepage: "https://example.com" });
+    expect(p).toMatchObject({ pitch: "A thing", techStack: ["Go"], category: "Go", demoUrl: "https://example.com", description: [] });
+    expect(specialProject(repo("bare", "2026-10-10T00:00:00Z")).pitch).not.toBe("");
+  });
+
+  it("keys notes by lower-case name and never clashes with a project's slug", () => {
+    for (const name of Object.keys(repoNotes)) {
+      expect(name).toBe(name.toLowerCase());
+      expect(projectsData.some((p) => p.slug === `repo-${name}`)).toBe(false);
+    }
   });
 });

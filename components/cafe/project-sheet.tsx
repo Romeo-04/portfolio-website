@@ -4,7 +4,7 @@
 // PROJECT SHEET
 // ============================================================
 // The pop-up for one project. It grows out of whatever was clicked (a
-// panel card, a menu entry or a cup in the café) and shrinks back into it
+// panel card, a menu entry, or a cup or book in the café) and shrinks back into it
 // on close. Inside: the drink, the pitch, screenshots, what was built, the
 // stack and the links, with prev/next to walk every project. A native <dialog>, so
 // focus is trapped and Escape works; reduced motion just fades.
@@ -14,13 +14,12 @@ import { useEffect, useSyncExternalStore } from "react";
 import SheetGallery from "@/components/cafe/sheet-gallery";
 import { useSheetMotion } from "@/components/cafe/sheet-motion";
 import DrinkIllustration from "@/components/menu/drink-illustration";
-import { projectsData } from "@/data/portfolio";
 import { drinkFor } from "@/lib/cafe/drinks";
 import { ArrowLeft, ArrowRight, Close, Code, External } from "@/components/ui/icons";
 import {
-  SHEET_ORDER,
   closeProject,
   getSheet,
+  sheetProjects,
   stepProject,
   stepSlug,
   subscribeSheet,
@@ -50,12 +49,13 @@ export default function ProjectSheet({ reduced }: { reduced: boolean }) {
   }, [shown]);
 
   if (!shown) return null;
-  const project = projectsData.find((p) => p.slug === shown.slug);
+  const projects = sheetProjects();
+  const project = projects.find((p) => p.slug === shown.slug);
   if (!project) return null;
   const drink = drinkFor(project);
-  const index = SHEET_ORDER.indexOf(project.slug);
-  const prev = projectsData.find((p) => p.slug === stepSlug(project.slug, -1));
-  const next = projectsData.find((p) => p.slug === stepSlug(project.slug, 1));
+  const index = projects.indexOf(project);
+  const prev = projects.find((p) => p.slug === stepSlug(project.slug, -1));
+  const next = projects.find((p) => p.slug === stepSlug(project.slug, 1));
   // Top layer of the drink tints the header; the stack runs down its edge.
   const tint = drink.layers[drink.layers.length - 1]?.color ?? "#e2cfae";
 
@@ -112,28 +112,33 @@ export default function ProjectSheet({ reduced }: { reduced: boolean }) {
               </div>
             )}
 
-            <div className="sheet-rise mt-5" style={{ "--i": 4 } as React.CSSProperties}>
-              <p className="sheet-label">What I built</p>
-              <ul className="mt-2 space-y-2">
-                {project.description.map((line) => (
-                  <li key={line} className="flex gap-2.5 text-[15px] leading-relaxed">
-                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
-                    {line}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {/* A GitHub special without notes may have neither of these. */}
+            {project.description.length > 0 && (
+              <div className="sheet-rise mt-5" style={{ "--i": 4 } as React.CSSProperties}>
+                <p className="sheet-label">What I built</p>
+                <ul className="mt-2 space-y-2">
+                  {project.description.map((line) => (
+                    <li key={line} className="flex gap-2.5 text-[15px] leading-relaxed">
+                      <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                      {line}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-            <div className="sheet-rise mt-5" style={{ "--i": 5 } as React.CSSProperties}>
-              <p className="sheet-label">Stack</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
-                {project.techStack.map((t) => (
-                  <li key={t} className="sheet-chip">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {project.techStack.length > 0 && (
+              <div className="sheet-rise mt-5" style={{ "--i": 5 } as React.CSSProperties}>
+                <p className="sheet-label">Stack</p>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {project.techStack.map((t) => (
+                    <li key={t} className="sheet-chip">
+                      {t}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {(project.demoUrl || project.repoUrl) && (
               <div className="sheet-rise mt-6 flex flex-wrap gap-3" style={{ "--i": 6 } as React.CSSProperties}>
@@ -157,7 +162,7 @@ export default function ProjectSheet({ reduced }: { reduced: boolean }) {
             <ArrowLeft className="shrink-0" /> <span className="truncate">{prev?.title}</span>
           </button>
           <span className="text-xs tabular-nums text-[var(--ink-muted)]">
-            {index + 1} / {SHEET_ORDER.length}
+            {index + 1} / {projects.length}
           </span>
           <button type="button" onClick={() => stepProject(1)} className="sheet-nav justify-end" aria-label={`Next project: ${next?.title}`}>
             <span className="truncate">{next?.title}</span> <ArrowRight className="shrink-0" />

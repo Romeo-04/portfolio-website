@@ -13,7 +13,7 @@ import type { SpecialItem } from "@/components/cafe/stations/specials";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ArrowRight, Close, Cup, MenuIcon } from "@/components/ui/icons";
 import { detectWebGL, isPhoneViewport, resolveMode } from "@/lib/cafe/mode";
-import { openProject, originOf } from "@/lib/cafe/project-sheet";
+import { openProject, originOf, setSpecials } from "@/lib/cafe/project-sheet";
 import { openTestimonial } from "@/lib/cafe/testimonial-sheet";
 import { goTo, pauseScroll, startScroll } from "@/lib/cafe/scroll";
 import { STATIONS, menuTargetForHash, resolveHash } from "@/lib/cafe/stations";
@@ -67,6 +67,9 @@ export default function CafeShell({ children, specials }: { children: ReactNode;
     }
     wasOpen.current = open;
   }, [open]);
+
+  // Give the shelf's repos a pop-up too.
+  useEffect(() => setSpecials(specials.map((s) => s.project)), [specials]);
 
   const mode = !caps ? "menu" : failed ? "closed" : resolveMode({ ...caps, entered });
   const inCafe = mode === "cafe";

@@ -209,6 +209,18 @@ const LOGO_H = 0.27;
 /** Plaque scale and spacing: the row fits beside an open station panel. */
 const PLAQUE_SCALE = 0.82;
 const PLAQUE_GAP = 1.14;
+/** Three plaques to a row, newest first; more jobs hang in a row below. */
+const PLAQUES_PER_ROW = 3;
+const PLAQUE_TOP_Y = 1.58;
+const PLAQUE_ROW_GAP = 0.56;
+
+/** Where plaque `i` of `count` hangs; each row is centred on the belt. */
+function plaquePosition(i: number, count: number): [number, number, number] {
+  const row = Math.floor(i / PLAQUES_PER_ROW);
+  const inRow = Math.min(PLAQUES_PER_ROW, count - row * PLAQUES_PER_ROW);
+  const col = i % PLAQUES_PER_ROW;
+  return [(col - (inRow - 1) / 2) * PLAQUE_GAP, PLAQUE_TOP_Y - row * PLAQUE_ROW_GAP, 0];
+}
 
 /** One organisation logo, cut out (or on its own dark tile for the EDEN wordmark). */
 function OrgLogoMark({ logo, x }: { logo: OrgLogo; x: number }) {
@@ -383,7 +395,7 @@ export default function Roastery() {
           ref={(g) => {
             labels.current[i] = g;
           }}
-          position={[(i - (experienceData.length - 1) / 2) * PLAQUE_GAP, 1.58, 0]}
+          position={plaquePosition(i, experienceData.length)}
           visible={false}
         >
           <group scale={PLAQUE_SCALE}>

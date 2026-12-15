@@ -149,7 +149,7 @@ export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
             <Mail size={16} /> Email me
           </a>
           <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="menu-cta">
-            <Document size={16} /> Résumé
+            <Document size={16} /> Resume
           </a>
         </div>
       </header>
@@ -271,7 +271,7 @@ export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
           </li>
           <li>
             <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer">
-              <Document size={18} /> Résumé (PDF)
+              <Document size={18} /> Resume (PDF)
             </a>
           </li>
         </ul>

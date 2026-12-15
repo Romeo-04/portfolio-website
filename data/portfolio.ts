@@ -161,6 +161,7 @@ export const skillsData: SkillCategory[] = [
 // --- Experience / Leadership ---
 /** Organisation logos in public/logos; aspect is width / height. */
 export const ORG_LOGOS = {
+  pg: { src: "/logos/pg.webp", alt: "P&G", aspect: 1, dark: false },
   eden: { src: "/logos/eden.webp", alt: "EDEN", aspect: 200 / 66, dark: true },
   feu: { src: "/logos/feu.webp", alt: "FEU Institute of Technology", aspect: 262 / 320, dark: false },
   acm: { src: "/logos/acm.webp", alt: "ACM Student Chapter", aspect: 1, dark: false },
@@ -180,6 +181,7 @@ export const experienceData: Experience[] = [
   {
     title: "Incoming IT Intern",
     organization: "Procter & Gamble",
+    logos: ["pg"],
     period: "Starting January 2027",
     description: ["Joining Global Business Services (GBS)"],
   },

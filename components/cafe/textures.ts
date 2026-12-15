@@ -48,6 +48,7 @@ export const TEXTURES = {
   foliage: "/textures/surface-foliage.webp",
   canvas: "/textures/surface-canvas.webp",
   // Organisation logos for the roastery's experience plaques.
+  "logo-pg": "/logos/pg.webp",
   "logo-eden": "/logos/eden.webp",
   "logo-feu": "/logos/feu.webp",
   "logo-acm": "/logos/acm.webp",

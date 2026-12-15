@@ -671,7 +671,7 @@ export const achievementsData: Achievement[] = [
     title: "3rd Place",
     event: "P&G Next AIdeathon",
     year: "2026",
-    description: "Placed third in the P&G Next AIdeathon Business Case Challenge",
+    description: "Placed third in the P&G Next AIdeathon Business Case Challenge, in the AI Engineer role",
     tier: "bronze",
   },
   {
@@ -767,7 +767,7 @@ export const achievementsData: Achievement[] = [
   },
 ];
 
-// --- Certifications ---
+// --- Programs & certifications ---
 // From the résumé. `issued` is the month and year when known, or a status
 // such as "In progress"; credentialUrl is the "Show credential" link.
 export interface Certification {
@@ -780,6 +780,7 @@ export interface Certification {
 }
 
 export const certificationsData: Certification[] = [
+  { title: "GCI World 2026 (data science and AI program)", issuer: "University of Tokyo, Matsuo-Iwasawa Lab" },
   { title: "AI Engineer for Data Scientists", issuer: "DataCamp" },
   { title: "Associate Data Analyst", issuer: "DataCamp" },
   { title: "IT Specialist – Python", issuer: "Certiport" },

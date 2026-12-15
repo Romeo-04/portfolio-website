@@ -14,6 +14,8 @@ description: Use when about to stage, commit, branch, push, merge, or open a pul
   `https://jhez-cafe.vercel.app`. A push to `main` or a merge into it is a
   live deploy. Treat it as one.
 
+`AGENTS.md` says who decides. This skill says how the git steps run here.
+
 ## The hard rules
 
 **1. Commit proactively.** After finishing a logical unit of work, verify it
@@ -25,8 +27,9 @@ It reaches `main` through a merge. This gives each change a Vercel preview
 URL before it goes live.
 
 **3. Merging to `main` needs a yes.** It deploys production. "Commit, push
-and merge" in the user's request is that yes, for that change only. Pushing
-a feature branch is fine without asking, because it only makes a preview.
+and merge" in the user's request is that yes, for that change only. If the
+work changes after the yes, say what changed and ask again. Pushing a feature
+branch is fine without asking, because it only makes a preview.
 
 **4. Never list yourself as a contributor.** No `Co-Authored-By` trailer, no
 "Generated with Claude Code" footer, no session link. This applies to commit
@@ -39,25 +42,34 @@ new commit over an amend.
 
 ## Verify before committing
 
-There is no test suite. The checks are:
+While you work, run one test file: `npx vitest run lib/cafe/drinks.test.ts`.
+Run the full gate once, after the last edit:
 
 ```bash
 npx tsc --noEmit     # types
 npm run lint         # eslint
+npm test             # vitest
 npm run build        # the same build Vercel runs
 ```
 
-Run all three before a merge to `main`. A failed build on `main` means a
-failed production deploy. For changes you can see in the browser (the 3D
-café scene, motion, layout), also look at the result in `npm run dev` or
-the Vercel preview. A green build does not show that a scene renders.
+All four must pass before a pull request and before a merge to `main`. A
+failed build on `main` means a failed production deploy. For changes you can
+see in the browser (the 3D café scene, motion, layout), also look at the
+result in `npm run dev` or the Vercel preview. A green build does not show
+that a scene renders.
+
+A new test must be able to fail. Put the old code back, watch the test fail,
+then restore the change.
+
+Check the free disk space before a build. A full disk looks like a code
+failure. Browser test scripts must delete the profiles they create.
 
 If `next` is "not recognized", `node_modules` is missing. Run `npm ci`.
 
 ## Branch names
 
-`feat/`, `fix/`, `chore/`, `docs/`, `revise/`, kebab-case. Name the subject,
-not the activity: `feat/cafe-brew-bar-pour`, not `feat/updates`.
+`feat/`, `fix/`, `perf/`, `chore/`, `docs/`, `revise/`, kebab-case. Name
+the subject, not the activity: `feat/cafe-brew-bar-pour`, not `feat/updates`.
 
 If you need a branch for work that is already on `main` locally:
 
@@ -71,7 +83,7 @@ pattern.
 ## Commit message format
 
 ```
-<tag>: <imperative title>
+<tag>: <imperative title> (#<issue>)
 
 <Body: WHY the change was made. The cause of the bug, the tradeoff taken.
 Not a restatement of the diff.>
@@ -79,20 +91,25 @@ Not a restatement of the diff.>
 <Verification: what you actually ran. tsc clean, lint clean, build green.>
 ```
 
-Tags: `feat:` `fix:` `revise:` `chore:` `docs:`. Commits before 2026-08
+Tags: `feat:` `fix:` `perf:` `revise:` `chore:` `docs:`. Commits before 2026-08
 use free-form messages. Use the tagged form from now on.
 
 ## Scoping commits
 
 - Run `git status` first and sort every path: part of this change, part of
   another change, or scratch.
-- **Split unrelated changes** into separate commits, for example a skill or
-  config change apart from a feature.
+- **Make atomic commits.** One commit holds one logical change with its tests
+  and docs, and the checks pass at every commit. If the title needs "and",
+  split the commit. Commit a refactor apart from a behaviour change.
+- **Stage by path**, then check with `git diff --cached --stat`. Never use
+  `git add -A` or `git add .`.
 - **Do not stage files you did not write in this session** without asking.
   An untracked file can be the user's work in progress.
 - **Never stage:** `.env*`, `.vercel/`, `.next/`, `node_modules/`,
-  screenshots, scratch scripts. `.gitignore` covers most of these; check
-  anyway.
+  scratch scripts, or screenshots outside `docs/screenshots/`. `.gitignore`
+  covers most of these; check anyway.
+- **Pull request screenshots** go in `docs/screenshots/`, in their own last
+  `docs:` commit. Show the changed screens only, with no personal data.
 - **3D assets** (`.glb`, `.gltf`, `.ktx2`, textures, `.blend`): commit only
   the compressed, web-ready export under `public/`. Keep `.blend` source
   files out of the repo unless the user decides otherwise. Look at the file
@@ -129,9 +146,17 @@ gh pr merge <number> --merge --delete-branch
 git checkout main && git pull --ff-only
 ```
 
+- Open an issue first: the scope, what stays out, and how to undo it.
 - PR title: same form as a commit title.
-- PR body: why the change was made, what you verified, and what is not in
-  it. **No attribution footer, no session link** (rule 4).
+- PR body, in this order: `Closes #N`, What changed, Why, Not in this change,
+  Checks, Test runs, Stacked on / conflicts, Reviewer should look at.
+  **No attribution footer, no session link** (rule 4).
+- Test runs: a visible change shows each changed screen, at desktop width and
+  at 390 px when the layout changes. Link each image by full commit hash:
+  `https://github.com/Romeo-04/portfolio-website/blob/<full-sha>/docs/screenshots/<name>.png?raw=true`.
+  Otherwise write "No screen change."
+- Base every PR on `main`, or retarget it before its base branch merges.
+  Merge only the commit you tested: add `--match-head-commit <full-sha>`.
 - After the merge, confirm the production deploy:
   `vercel ls portfolio` or open `https://jhez-cafe.vercel.app`.
 
@@ -140,4 +165,5 @@ git checkout main && git pull --ff-only
 - Do not use `git rebase -i` or `git add -i`. There is no interactive editor
   in this environment.
 - Do not use `--no-verify` to skip hooks.
-- Do not push directly to `main`, except when the user asks for it.
+- Do not push directly to `main`. Merge a pull request, so each deploy has a
+  record.

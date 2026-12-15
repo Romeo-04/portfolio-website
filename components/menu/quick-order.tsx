@@ -142,7 +142,7 @@ export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
         <p className="menu-text menu-tagline">{personalInfo.tagline}</p>
         <p className="menu-status">
           <span aria-hidden className="menu-status-dot" />
-          Open to {aboutData.currently.aimingFor.toLowerCase()}
+          Open to {aboutData.currently.aimingFor}
         </p>
         <div className="menu-hero-actions">
           <a href={`mailto:${personalInfo.email}`} className="menu-cta menu-cta-primary">

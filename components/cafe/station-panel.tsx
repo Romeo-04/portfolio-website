@@ -215,7 +215,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               ))}
             </ul>
             {certificationsData.length > 0 && (
-              <Section label="Certifications">
+              <Section label="Programs & certifications">
                 <ul className="panel-list">
                   {certificationsData.map((c) => (
                     <li key={c.title}>

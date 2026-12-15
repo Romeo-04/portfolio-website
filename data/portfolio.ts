@@ -671,7 +671,7 @@ export const achievementsData: Achievement[] = [
     title: "3rd Place",
     event: "P&G Next AIdeathon",
     year: "2026",
-    description: "Placed third in the P&G Next AIdeathon Business Case Challenge",
+    description: "Placed third in the P&G Next AIdeathon Business Case Challenge, in the AI Engineer role",
     tier: "bronze",
   },
   {
@@ -767,7 +767,7 @@ export const achievementsData: Achievement[] = [
   },
 ];
 
-// --- Certifications ---
+// --- Programs & certifications ---
 // From the résumé. `issued` is the month and year when known, or a status
 // such as "In progress"; credentialUrl is the "Show credential" link.
 export interface Certification {
@@ -802,6 +802,7 @@ export const offTheClock: OffTheClock | null = null;
 // --- Testimonials ---
 // People who've worked with Jhezra. Each one stands outside the café with a
 // coffee; clicking them opens their card. Replace the placeholders with real
+  { title: "GCI World 2026 (data science and AI program)", issuer: "University of Tokyo, Matsuo-Iwasawa Lab" },
 // testimonials (and set placeholder: false): name, role, organisation, how
 // you worked together, their words, a photo in public/testimonials, and
 // links to their portfolio or LinkedIn. `look` dresses their 3D figure.

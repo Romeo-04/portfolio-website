@@ -174,15 +174,31 @@ export interface Experience {
 
 export const experienceData: Experience[] = [
   {
+    title: "Incoming IT Intern",
+    organization: "Procter & Gamble",
+    period: "Starting January 2027",
+    description: ["Joining Global Business Services (GBS)"],
+  },
+  {
     title: "Software Engineering Intern",
-    organization: "Ed3N Ventures",
+    organization: "ED3N Ventures",
     logos: ["eden"],
     period: "July 2026 – Present",
     description: [
-      "Drive AI-first development across two production projects by directing coding agents rather than writing code manually",
-      "Focus engineering effort on harness design, agent workflows, guardrails and code review to keep the work accountable and high quality",
-      "Lead delivery of a production fintech backend in Next.js 15, TypeScript and PostgreSQL for a creator revenue-financing platform",
-      "Designed and shipped a channel-agnostic FastAPI backend that pairs Telegram and WhatsApp bots for an agent provisioning platform",
+      "Redesigned the onboarding system prompt of onnit.ai, a personal AI agent, from beta-tester feedback, and moved 12 previously dissatisfied testers to full use of the agent",
+      "Reverse-engineered an undocumented third-party agent API to ship a FastAPI backend for Telegram and WhatsApp agent onboarding, growing backend tests from 23 to 40",
+      "Engineered the team's AI-assisted development environment: six domain-specific agent instruction sets mapped to the code they govern, plus guardrails for credentials, version control and regulated language",
+      "Built income verification and blind lender bidding, capped at central-bank rate ceilings, for a pre-launch lending marketplace for TikTok creators",
+    ],
+  },
+  {
+    title: "Head of Development, Backend",
+    organization: "CS Expo 2026, FEU Tech",
+    logos: ["feu"],
+    period: "September 2026 – November 2026",
+    description: [
+      "Led the backend team for the Computer Science Department's first exhibition website: split the system into modules, reviewed pull requests, set branching rules, and took over core implementation when the deadline was at risk",
+      "Built QR registration and venue-locked door scanners with offline duplicate detection, and fixed a live ticket-access failure within 30 minutes during the event",
     ],
   },
   {

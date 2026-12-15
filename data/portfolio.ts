@@ -54,7 +54,7 @@ export const aboutData = {
   bio: [
     "I'm an AI engineer and Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027. I'm a DOST-SEI and University Elite Scholar with a 3.8 GPA. I led Team DiagNodes to win the Philippine Junior Data Science Challenge 2026 with EpiLag-PH, and built the machine learning model that forecasts dengue outbreaks weeks before the wards fill up.",
     "My thesis, KitaKo, is an image search that runs entirely on an Android phone and understands Taglish. I lead its model performance and search indexing: the fine-tuned model finds the right photo first 53% more often than the original, and a search takes about a third of a second.",
-    "I'm a Software Engineering Intern at ED3N Ventures, where I work on an AI agent's system prompt, its Telegram and WhatsApp backend, and the instructions and guardrails that keep coding agents accountable. In January 2027 I join Procter & Gamble's Global Business Services as an IT intern. I also led the backend for CS Expo 2026, and the web team of the FEU Tech ACM Student Chapter before that.",
+    "I'm a Software Engineering Intern at ED3N Ventures, where I work on an AI agent's system prompt, a backend that connects agents to Telegram and WhatsApp, and the instructions and guardrails that keep coding agents accountable. In January 2027 I join Procter & Gamble's Global Business Services as an IT intern. I also led the backend for CS Expo 2026, and the web team of the FEU Tech ACM Student Chapter before that.",
   ],
   currently: {
     studying: "Computer Science at FEU Tech",

@@ -8,9 +8,9 @@
 // --- Site Configuration ---
 export const siteConfig = {
   name: "Jhezra A. Tolentino",
-  title: "Software & AI Engineer",
+  title: "AI Engineer",
   description:
-    "Jhezra A. Tolentino — Software and AI engineer building full-stack web platforms, on-device machine learning and agent-driven development workflows.",
+    "Jhezra A. Tolentino — AI engineer working on on-device retrieval, forecasting models and LLM agents, and the software that ships them.",
   url: "https://jhez-cafe.vercel.app",
 };
 
@@ -18,11 +18,11 @@ export const siteConfig = {
 export const personalInfo = {
   name: "Jhezra A. Tolentino",
   firstName: "Jhezra",
-  role: "Software & AI Engineer",
-  /** The résumé's headline; the chalkboard's subtitle. */
-  headline: "Software Engineering · AI Engineering",
+  role: "AI Engineer",
+  /** The chalkboard's subtitle: the résumé's headline and skill groups. */
+  headline: "AI Engineering · ML, Retrieval & Agents",
   tagline:
-    "Building thoughtful systems across full-stack web, on-device machine learning, and agent-driven development.",
+    "Building on-device retrieval, forecasting models and LLM agents, and the software that ships them.",
   subtitle:
     "Championing systems that blend logic, creativity, and impact.",
   school: "FEU Tech",
@@ -52,15 +52,15 @@ export const githubExclude: string[] = [
 // --- About Section ---
 export const aboutData = {
   bio: [
-    "I'm a software engineer and Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027. I'm a DOST-SEI and University Elite Scholar with a 3.8 GPA, and my work sits where full-stack web development meets AI engineering. I led Team DiagNodes to win the Philippine Junior Data Science Challenge 2026 with EpiLag-PH, and built the machine learning model that forecasts dengue outbreaks weeks before the wards fill up.",
-    "I'm a Software Engineering Intern at Ed3N Ventures, where I work AI-first: I direct coding agents across two production projects and put my own effort into harness design, agent workflows, guardrails and code review, so the output stays accountable.",
-    "Before that I led the FEU Tech ACM Student Chapter's web development team and served as its Director for Academics. My thesis, KitaKo, is an image search that runs entirely on an Android phone and treats Taglish queries as fairly as English ones.",
+    "I'm an AI engineer and Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027. I'm a DOST-SEI and University Elite Scholar with a 3.8 GPA. I led Team DiagNodes to win the Philippine Junior Data Science Challenge 2026 with EpiLag-PH, and built the machine learning model that forecasts dengue outbreaks weeks before the wards fill up.",
+    "My thesis, KitaKo, is an image search that runs entirely on an Android phone and understands Taglish. I lead its model performance and search indexing: the fine-tuned model finds the right photo first 53% more often than the original, and a search takes about a third of a second.",
+    "I'm a Software Engineering Intern at ED3N Ventures, where I work on an AI agent's system prompt, its Telegram and WhatsApp backend, and the instructions and guardrails that keep coding agents accountable. In January 2027 I join Procter & Gamble's Global Business Services as an IT intern. I also led the backend for CS Expo 2026, and the web team of the FEU Tech ACM Student Chapter before that.",
   ],
   currently: {
     studying: "Computer Science at FEU Tech",
-    building: "A fintech platform and an agent platform at Ed3N Ventures",
-    exploring: "On-device multimodal retrieval & agent harness engineering",
-    aimingFor: "Software engineering internships & research opportunities",
+    building: "AI agents and a lending marketplace at ED3N Ventures",
+    exploring: "On-device multimodal retrieval & agent guardrails",
+    aimingFor: "AI engineering internships & research opportunities",
   },
 };
 

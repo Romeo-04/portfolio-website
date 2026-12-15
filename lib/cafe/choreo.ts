@@ -33,6 +33,15 @@ export function dwellT(progress: number, id: StationId): number {
   return clamp01(stationProgress(progress, id) / DWELL);
 }
 
+/** The station buttons stop halfway through a dwell (see stationAnchor). This
+ *  sits a little before that, so a rounded scroll position cannot fall short. */
+const SETTLE_BY = 0.45;
+
+/** Dwell time for things that must be complete where a station's button stops. */
+export function settledT(t: number): number {
+  return clamp01(t / SETTLE_BY);
+}
+
 export const DOOR_OPEN = 1.9;
 
 export function doorAngle(t: number): number {

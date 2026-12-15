@@ -15,7 +15,7 @@ import { Label } from "@/components/cafe/text3d";
 import { toonGradient } from "@/components/cafe/materials/toon";
 import { useCafeTexture } from "@/components/cafe/textures";
 import { ORG_LOGOS, experienceData, type Experience, type OrgLogo } from "@/data/portfolio";
-import { CONVEYOR_END, CONVEYOR_START, ROAST_DARK, ROAST_GREEN, beanX, dwellT, easeOutBack, stagger } from "@/lib/cafe/choreo";
+import { CONVEYOR_END, CONVEYOR_START, ROAST_DARK, ROAST_GREEN, beanX, dwellT, easeOutBack, settledT, stagger } from "@/lib/cafe/choreo";
 import { getProgress } from "@/lib/cafe/scroll";
 import { STATIONS } from "@/lib/cafe/stations";
 
@@ -360,10 +360,11 @@ export default function Roastery() {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
-    // Each batch sign pops in with a little overshoot, one after another.
+    // Each plaque pops in with a little overshoot, one after another. All are
+    // up where the Roastery button stops.
     labels.current.forEach((g, i) => {
       if (!g) return;
-      const s = stagger(t, i, experienceData.length);
+      const s = stagger(settledT(t), i, experienceData.length);
       g.visible = s > 0;
       g.scale.setScalar(Math.max(0.001, easeOutBack(s)));
     });

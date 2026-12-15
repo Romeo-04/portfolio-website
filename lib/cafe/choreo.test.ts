@@ -17,9 +17,10 @@ import {
   easeOutBack,
   frameAngle,
   gaugeValue,
+  settledT,
   stagger,
 } from "@/lib/cafe/choreo";
-import { DWELL, STATIONS, stationRange } from "@/lib/cafe/stations";
+import { DWELL, STATIONS, stationAnchor, stationRange } from "@/lib/cafe/stations";
 
 describe("easing", () => {
   it("starts at 0 and ends at 1", () => {
@@ -57,6 +58,21 @@ describe("dwellT", () => {
     expect(dwellT(start + (DWELL / 2) * (end - start), "wall")).toBeCloseTo(0.5);
     expect(dwellT(end, "wall")).toBe(1);
     expect(dwellT(start - 0.01, "wall")).toBe(0);
+  });
+});
+
+describe("settledT", () => {
+  it("has finished every item where the station's button stops", () => {
+    const t = settledT(dwellT(stationAnchor("roastery"), "roastery"));
+    for (const count of [1, 3, 5, 8]) {
+      for (let i = 0; i < count; i++) expect(stagger(t, i, count)).toBe(1);
+    }
+  });
+  it("still starts at 0 and plays through on the way in", () => {
+    expect(settledT(0)).toBe(0);
+    expect(settledT(0.2)).toBeGreaterThan(0);
+    expect(settledT(0.2)).toBeLessThan(1);
+    expect(settledT(1)).toBe(1);
   });
 });
 

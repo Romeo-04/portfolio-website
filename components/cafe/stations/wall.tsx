@@ -17,7 +17,7 @@ import { Label } from "@/components/cafe/text3d";
 import { BRASS, BRICK_TINT, CHARCOAL, CREAM, OAK_DARK } from "@/components/cafe/palette";
 import { useCafeTexture } from "@/components/cafe/textures";
 import { achievementName, achievementsData, WALL_FRAMES, type Achievement } from "@/data/portfolio";
-import { dwellT, frameAngle } from "@/lib/cafe/choreo";
+import { dwellT, frameAngle, settledT } from "@/lib/cafe/choreo";
 import { getProgress } from "@/lib/cafe/scroll";
 import { STATIONS, stationYaw } from "@/lib/cafe/stations";
 
@@ -209,7 +209,8 @@ export default function Wall() {
   const count = HUNG.length;
 
   useFrame(() => {
-    const t = dwellT(getProgress(), "wall");
+    // Every frame hangs flat where the Wall button stops.
+    const t = settledT(dwellT(getProgress(), "wall"));
     frames.current.forEach((g, i) => {
       if (!g) return;
       g.rotation.x = -frameAngle(t, i, count);

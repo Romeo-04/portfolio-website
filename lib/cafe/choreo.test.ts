@@ -20,6 +20,7 @@ import {
   settledT,
   stagger,
 } from "@/lib/cafe/choreo";
+import { WALL_FRAMES } from "@/data/portfolio";
 import { DWELL, STATIONS, stationAnchor, stationRange } from "@/lib/cafe/stations";
 
 describe("easing", () => {
@@ -67,6 +68,10 @@ describe("settledT", () => {
     for (const count of [1, 3, 5, 8]) {
       for (let i = 0; i < count; i++) expect(stagger(t, i, count)).toBe(1);
     }
+  });
+  it("has hung every frame flat where the Wall button stops", () => {
+    const t = settledT(dwellT(stationAnchor("wall"), "wall"));
+    for (let i = 0; i < WALL_FRAMES; i++) expect(frameAngle(t, i, WALL_FRAMES)).toBeCloseTo(0);
   });
   it("still starts at 0 and plays through on the way in", () => {
     expect(settledT(0)).toBe(0);

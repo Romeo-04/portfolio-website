@@ -8,9 +8,9 @@
 // --- Site Configuration ---
 export const siteConfig = {
   name: "Jhezra A. Tolentino",
-  title: "Software & AI Engineer",
+  title: "AI Engineer",
   description:
-    "Jhezra A. Tolentino — Software and AI engineer building full-stack web platforms, on-device machine learning and agent-driven development workflows.",
+    "Jhezra A. Tolentino — AI engineer working on on-device retrieval, forecasting models and LLM agents, and the software that ships them.",
   url: "https://jhez-cafe.vercel.app",
 };
 
@@ -18,11 +18,11 @@ export const siteConfig = {
 export const personalInfo = {
   name: "Jhezra A. Tolentino",
   firstName: "Jhezra",
-  role: "Software & AI Engineer",
-  /** The résumé's headline; the chalkboard's subtitle. */
-  headline: "Software Engineering · AI Engineering",
+  role: "AI Engineer",
+  /** The chalkboard's subtitle: the résumé's headline and skill groups. */
+  headline: "AI Engineering · ML, Retrieval & Agents",
   tagline:
-    "Building thoughtful systems across full-stack web, on-device machine learning, and agent-driven development.",
+    "Building on-device retrieval, forecasting models and LLM agents, and the software that ships them.",
   subtitle:
     "Championing systems that blend logic, creativity, and impact.",
   school: "FEU Tech",
@@ -52,15 +52,15 @@ export const githubExclude: string[] = [
 // --- About Section ---
 export const aboutData = {
   bio: [
-    "I'm a software engineer and Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027. I'm a DOST-SEI and University Elite Scholar with a 3.8 GPA, and my work sits where full-stack web development meets AI engineering. I led Team DiagNodes to win the Philippine Junior Data Science Challenge 2026 with EpiLag-PH, and built the machine learning model that forecasts dengue outbreaks weeks before the wards fill up.",
-    "I'm a Software Engineering Intern at Ed3N Ventures, where I work AI-first: I direct coding agents across two production projects and put my own effort into harness design, agent workflows, guardrails and code review, so the output stays accountable.",
-    "Before that I led the FEU Tech ACM Student Chapter's web development team and served as its Director for Academics. My thesis, KitaKo, is an image search that runs entirely on an Android phone and treats Taglish queries as fairly as English ones.",
+    "I'm an AI engineer and Computer Science student at FEU Institute of Technology, specializing in Software Engineering and graduating in 2027. I'm a DOST-SEI and University Elite Scholar with a 3.8 GPA. I led Team DiagNodes to win the Philippine Junior Data Science Challenge 2026 with EpiLag-PH, and built the machine learning model that forecasts dengue outbreaks weeks before the wards fill up.",
+    "My thesis, KitaKo, is an image search that runs entirely on an Android phone and understands Taglish. I lead its model performance and search indexing: the fine-tuned model finds the right photo first 53% more often than the original, and a search takes about a third of a second.",
+    "I'm a Software Engineering Intern at ED3N Ventures, where I work on an AI agent's system prompt, a backend that connects agents to Telegram and WhatsApp, and the instructions and guardrails that keep coding agents accountable. In January 2027 I join Procter & Gamble's Global Business Services as an IT intern. I also led the backend for CS Expo 2026, and the web team of the FEU Tech ACM Student Chapter before that.",
   ],
   currently: {
     studying: "Computer Science at FEU Tech",
-    building: "A fintech platform and an agent platform at Ed3N Ventures",
-    exploring: "On-device multimodal retrieval & agent harness engineering",
-    aimingFor: "Software engineering internships & research opportunities",
+    building: "AI agents and a lending marketplace at ED3N Ventures",
+    exploring: "On-device multimodal retrieval & agent guardrails",
+    aimingFor: "AI engineering internships & research opportunities",
   },
 };
 
@@ -105,51 +105,55 @@ export interface SkillCategory {
 // Categories and names follow the résumé's Technical Skills section.
 export const skillsData: SkillCategory[] = [
   {
-    title: "Languages",
-    color: "amber",
+    title: "ML & Retrieval",
+    color: "violet",
+    icon: "brain",
+    skills: [
+      { name: "PyTorch", tier: "house" },
+      { name: "SigLIP-2", tier: "house" },
+      { name: "LoRA fine-tuning", tier: "house" },
+      { name: "Model evaluation", tier: "house" },
+      { name: "Hugging Face Transformers", tier: "seasonal" },
+      { name: "LightGBM", tier: "seasonal" },
+      { name: "SHAP", tier: "seasonal" },
+      { name: "ONNX Runtime", tier: "seasonal" },
+      { name: "INT8 quantization", tier: "seasonal" },
+      { name: "HNSW vector search", tier: "seasonal" },
+      { name: "Conformal prediction", tier: "experimental" },
+      { name: "On-device inference", tier: "experimental" },
+    ],
+  },
+  {
+    title: "LLM & Agents",
+    color: "rose",
+    icon: "wrench",
+    skills: [
+      { name: "System-prompt design", tier: "house" },
+      { name: "Agent guardrails", tier: "seasonal" },
+      { name: "Claude workflows", tier: "seasonal" },
+      { name: "MCP", tier: "experimental" },
+      { name: "Cognee", tier: "experimental" },
+    ],
+  },
+  {
+    title: "Software",
+    color: "blue",
     icon: "code",
     skills: [
       { name: "Python", tier: "house" },
       { name: "TypeScript", tier: "house" },
-      { name: "JavaScript", tier: "house" },
       { name: "SQL", tier: "house" },
+      { name: "React", tier: "house" },
+      { name: "Next.js", tier: "house" },
+      { name: "PostgreSQL", tier: "house" },
+      { name: "FastAPI", tier: "seasonal" },
       { name: "C++", tier: "seasonal" },
       { name: "Dart", tier: "seasonal" },
-    ],
-  },
-  {
-    title: "Frameworks & Libraries",
-    color: "blue",
-    icon: "layout",
-    skills: [
-      { name: "Next.js", tier: "house" },
-      { name: "React", tier: "house" },
-      { name: "Tailwind CSS", tier: "house" },
       { name: "Flutter", tier: "seasonal" },
-      { name: "FastAPI", tier: "seasonal" },
-    ],
-  },
-  {
-    title: "AI / ML",
-    color: "violet",
-    icon: "brain",
-    skills: [
-      { name: "PyTorch", tier: "seasonal" },
-      { name: "ONNX", tier: "seasonal" },
-      { name: "Agentic development", tier: "experimental" },
-      { name: "Prompt & harness engineering", tier: "experimental" },
-      { name: "LoRA fine-tuning", tier: "experimental" },
-      { name: "SigLIP-2", tier: "experimental" },
-      { name: "ANN indexing", tier: "experimental" },
-    ],
-  },
-  {
-    title: "Databases & Tools",
-    color: "orange",
-    icon: "database",
-    skills: [
-      { name: "PostgreSQL", tier: "house" },
-      { name: "Git", tier: "house" },
+      { name: "Supabase", tier: "seasonal" },
+      { name: "NestJS", tier: "experimental" },
+      { name: "Docker", tier: "experimental" },
+      { name: "Playwright", tier: "experimental" },
     ],
   },
 ];
@@ -174,15 +178,31 @@ export interface Experience {
 
 export const experienceData: Experience[] = [
   {
+    title: "Incoming IT Intern",
+    organization: "Procter & Gamble",
+    period: "Starting January 2027",
+    description: ["Joining Global Business Services (GBS)"],
+  },
+  {
     title: "Software Engineering Intern",
-    organization: "Ed3N Ventures",
+    organization: "ED3N Ventures",
     logos: ["eden"],
     period: "July 2026 – Present",
     description: [
-      "Drive AI-first development across two production projects by directing coding agents rather than writing code manually",
-      "Focus engineering effort on harness design, agent workflows, guardrails and code review to keep the work accountable and high quality",
-      "Lead delivery of a production fintech backend in Next.js 15, TypeScript and PostgreSQL for a creator revenue-financing platform",
-      "Designed and shipped a channel-agnostic FastAPI backend that pairs Telegram and WhatsApp bots for an agent provisioning platform",
+      "Redesigned the onboarding system prompt of onnit.ai, a personal AI agent, from beta-tester feedback, and moved 12 previously dissatisfied testers to full use of the agent",
+      "Reverse-engineered an undocumented third-party agent API to ship a FastAPI backend for Telegram and WhatsApp agent onboarding, growing backend tests from 23 to 40",
+      "Engineered the team's AI-assisted development environment: six domain-specific agent instruction sets mapped to the code they govern, plus guardrails for credentials, version control and regulated language",
+      "Built income verification and blind lender bidding, capped at central-bank rate ceilings, for a pre-launch lending marketplace for TikTok creators",
+    ],
+  },
+  {
+    title: "Head of Development, Backend",
+    organization: "CS Expo 2026, FEU Tech",
+    logos: ["feu"],
+    period: "September 2026 – November 2026",
+    description: [
+      "Led the backend team for the Computer Science Department's first exhibition website: split the system into modules, reviewed pull requests, set branching rules, and took over core implementation when the deadline was at risk",
+      "Built QR registration and venue-locked door scanners with offline duplicate detection, and fixed a live ticket-access failure within 30 minutes during the event",
     ],
   },
   {
@@ -251,7 +271,8 @@ export const projectsData: Project[] = [
       "Champion of the Philippine Junior Data Science Challenge 2026: forecasts dengue cases 2–8 weeks ahead for Philippine regions, provinces and Quezon City, and tells health offices what to do and where a limited budget prevents the most cases.",
     description: [
       "Led Team DiagNodes to the championship, and built the forecasting model that runs in the website",
-      "Trained LightGBM quantile models, one per forecast horizon, on weekly cases, rain, heat and humidity, with conformal calibration for the likely range and SHAP to explain each forecast",
+      "Trained LightGBM quantile models for 86 provinces, 17 regions and Quezon City on weekly cases, rain, heat and humidity, with conformal calibration for the likely range and SHAP to explain each forecast",
+      "Cut out-of-sample error 4 weeks ahead by 32–70% against a seasonal baseline and 18–32% against persistence; the 80% intervals covered 77–79% of outcomes across provinces",
       "Tested out of sample: in a replay of 2019 it flagged 30 of the 32 provinces that later crossed the epidemic line, 4 weeks ahead, and it flagged Quezon City's 2024–25 outbreak 5 weeks before it crossed the line",
       "Each forecast is compared with the area's usual level for the season to give an alert, a week-by-week checklist and a budget plan, in a site that runs in the browser, works offline and includes Dengue Drill, a 3D game scored on real outbreaks",
     ],
@@ -298,14 +319,14 @@ export const projectsData: Project[] = [
     pitch:
       "Website and event platform for CS Expo 2026, the annual capstone showcase of the FEU Tech Computer Science Department.",
     description: [
-      "Own the backend with the backend team: Supabase as the system of record, with Postgres row level security, Supabase Auth and a public media bucket",
-      "Every CMS change is a Server Action with Zod validation and a server-side role check, and database triggers append it to an insert-only audit log",
-      "Built guest accounts, registration with resume upload, a profile pass and venue check-in with attendance by day",
+      "Led the backend team: split the system into modules, reviewed pull requests, set branching rules, and took over core implementation when the event deadline was at risk",
+      "Built QR registration and venue-locked door scanners with offline duplicate detection, and fixed a live ticket-access failure within 30 minutes during the event",
+      "Supabase is the system of record, with Postgres row level security; every CMS change is a validated Server Action that database triggers append to an insert-only audit log",
       "One of two maintainers who cut the staging-to-main release; a release gate keeps unreleased sections out of production",
     ],
     techStack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Zod"],
     category: "Event Platform",
-    role: "Backend Developer · release maintainer",
+    role: "Head of Development, Backend",
     featured: true,
     demoUrl: "https://fit-cs-expo.vercel.app",
     repoUrl: "",
@@ -500,14 +521,14 @@ export const projectsData: Project[] = [
     pitch:
       "Undergraduate thesis: an image search that runs entirely on an Android phone and answers Taglish queries as fairly as English ones.",
     description: [
-      "Fine-tuned SigLIP-2 via LoRA (0.32% trainable parameters) on a 109K-image Taglish dataset, improving Filipino-query fairness (DPR 0.43 to 0.86) and cutting cross-language bias by 60% (TVD)",
-      "Built a fully on-device multimodal image retrieval system for Android: dataset construction, ONNX INT8 quantization, HNSW / IVF-PQ ANN indexing, and Flutter with C++ FFI inference, with no cloud dependency",
-      "Designed a Taglish (Tagalog–English code-switching) retrieval pipeline with near-complete language parity between Taglish and English queries (mAP: p = .920, d = −0.01) on a structured IR benchmark",
-      "Product Manager for Team Stochastic 4, since December 2025",
+      "Led model evaluation on a 300-query human-annotated benchmark: LoRA fine-tuning on 109K Taglish images raised SigLIP-2 Recall@1 from 0.27 to 0.41 (+53%, Tukey p < .001) and mAP from 0.63 to 0.78; Filipino Recall@1 rose from 0.10 to 0.34 while English held steady",
+      "Runs fully on the device: 353 ms average search over about 11K photos on a mid-range Android phone, with an HNSW index that is 4.2× faster than exhaustive search and returns the same top result",
+      "Shrank the text encoder by 75%, from 1.08 GB to 273 MB, with INT8 quantization at 0.9996+ cosine similarity; chose HNSW over IVF-PQ, which was 91% smaller but lost about 55% of recall",
+      "Exported the encoders to ONNX and wrote a Dart tokenizer compatible with Hugging Face's tokenizer.json for the model's 256K-token vocabulary",
     ],
     techStack: ["PyTorch", "Flutter", "ONNX", "C++", "SigLIP-2", "LoRA"],
     category: "Research",
-    role: "Product Manager · Team Stochastic 4",
+    role: "Thesis lead, model performance & ANN indexing",
     featured: true,
     demoUrl: "https://kitako-stochastic4.vercel.app",
     repoUrl: "https://github.com/Emyol/Stochastic4-Website",
@@ -583,15 +604,16 @@ export const projectsData: Project[] = [
     title: "Creator Revenue-Financing Platform",
     slug: "creator-revenue-financing",
     pitch:
-      "Production fintech backend for a creator revenue-financing platform at Ed3N Ventures, delivered by directing AI coding agents.",
+      "Pre-launch lending marketplace for TikTok creators at ED3N Ventures, with income verification and blind lender bidding.",
     description: [
-      "Led delivery of a production fintech backend in Next.js 15, TypeScript and PostgreSQL by directing AI coding agents, owning the architecture, reviewing every change and carrying technical decisions end to end",
+      "Built income verification: shop sales, bank-statement linking, identity checks, and withdrawal-to-bank matching with human review",
+      "Built blind lender bidding, capped at central-bank rate ceilings",
       "Engineered the agent operating environment by mapping six domain-specific instruction sets to the code they govern, so conventions applied automatically instead of being restated each session",
       "Hardened project non-negotiables into durable guardrails for credential handling, version-control policy and regulated-language rules, keeping output consistent across long-running work",
     ],
     techStack: ["Next.js", "TypeScript", "PostgreSQL"],
     category: "FinTech",
-    role: "Full-Stack Developer · Ed3N Ventures",
+    role: "Full-Stack Developer · ED3N Ventures",
     featured: false,
     demoUrl: "",
     repoUrl: "",
@@ -601,7 +623,7 @@ export const projectsData: Project[] = [
     title: "Agent Provisioning Platform",
     slug: "agent-provisioning",
     pitch:
-      "Channel-agnostic backend at Ed3N Ventures that pairs Telegram and WhatsApp bots through real QR onboarding.",
+      "Channel-agnostic backend at ED3N Ventures that pairs Telegram and WhatsApp bots through real QR onboarding.",
     description: [
       "Reverse-engineered an undocumented third-party agent API, including its session-token auth scheme and multi-stage pairing lifecycle, enabling real Telegram and WhatsApp QR onboarding with zero frontend changes",
       "Designed and shipped a channel-agnostic FastAPI backend integrating Telegram and WhatsApp bot pairing, replacing a mocked onboarding flow with a production API",
@@ -609,7 +631,7 @@ export const projectsData: Project[] = [
     ],
     techStack: ["Python", "FastAPI"],
     category: "Developer Platform",
-    role: "Backend Engineer · Ed3N Ventures",
+    role: "Backend Engineer · ED3N Ventures",
     featured: false,
     demoUrl: "",
     repoUrl: "",
@@ -671,7 +693,7 @@ export const achievementsData: Achievement[] = [
     title: "3rd Place",
     event: "P&G Next AIdeathon",
     year: "2026",
-    description: "Placed third in the P&G Next AIdeathon Business Case Challenge",
+    description: "Placed third in the P&G Next AIdeathon Business Case Challenge, in the AI Engineer role",
     tier: "bronze",
   },
   {
@@ -767,7 +789,7 @@ export const achievementsData: Achievement[] = [
   },
 ];
 
-// --- Certifications ---
+// --- Programs & certifications ---
 // From the résumé. `issued` is the month and year when known, or a status
 // such as "In progress"; credentialUrl is the "Show credential" link.
 export interface Certification {
@@ -780,6 +802,7 @@ export interface Certification {
 }
 
 export const certificationsData: Certification[] = [
+  { title: "GCI World 2026 (data science and AI program)", issuer: "University of Tokyo, Matsuo-Iwasawa Lab" },
   { title: "AI Engineer for Data Scientists", issuer: "DataCamp" },
   { title: "Associate Data Analyst", issuer: "DataCamp" },
   { title: "IT Specialist – Python", issuer: "Certiport" },

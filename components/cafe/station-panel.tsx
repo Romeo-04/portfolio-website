@@ -215,7 +215,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
               ))}
             </ul>
             {certificationsData.length > 0 && (
-              <Section label="Certifications">
+              <Section label="Programs & certifications">
                 <ul className="panel-list">
                   {certificationsData.map((c) => (
                     <li key={c.title}>
@@ -301,7 +301,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
         title: "Let's work together",
         body: (
           <>
-            <p className="panel-text">Open to {aboutData.currently.aimingFor.toLowerCase()}. The fastest way to reach me is email.</p>
+            <p className="panel-text">Open to {aboutData.currently.aimingFor}. The fastest way to reach me is email.</p>
             <div className="panel-stack">
               <a href={`mailto:${personalInfo.email}`} className="panel-action panel-action-primary panel-action-block">
                 <Mail /> {personalInfo.email}

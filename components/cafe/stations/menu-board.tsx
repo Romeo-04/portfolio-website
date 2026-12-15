@@ -47,7 +47,10 @@ const COLUMNS = TIERS.map(({ tier, chalk }, i) => ({
     skillsData
       .flatMap((c) => c.skills)
       .filter((s) => s.tier === tier)
-      .map((s) => s.name),
+      .map((s) => s.name)
+      // A name too long for one line stays off the board; the panel and the
+      // Quick Order menu list it.
+      .filter((name) => name.length <= LINE_CHARS),
     LINE_CHARS,
   ).join("\n"),
 }));
@@ -64,7 +67,7 @@ const HEADING_Y = 0.31;
 const ITEMS_Y = 0.23;
 const RULE_W = 2.3;
 /** How far down the column dividers run. */
-const DIVIDER_H = 0.66;
+const DIVIDER_H = 0.8;
 
 /** The headline, then one slot per column. */
 const SLOTS = COLUMNS.length + 1;
@@ -151,8 +154,8 @@ export default function MenuBoard() {
               columns.current[i * 2 + 1] = m;
             }}
             font="chalk"
-            fontSize={0.076}
-            lineHeight={1.3}
+            fontSize={0.072}
+            lineHeight={1.22}
             maxWidth={COL_W}
             textAlign="center"
             anchorY="top"

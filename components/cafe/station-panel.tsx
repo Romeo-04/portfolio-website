@@ -133,7 +133,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
                 Projects <ArrowRight />
               </button>
               <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="panel-action">
-                <Document /> Résumé
+                <Document /> Resume
               </a>
             </div>
             {testimonialsData.length > 0 && (
@@ -314,7 +314,7 @@ function content(id: StationId, specials: SpecialItem[], reduced: boolean): { ey
                   <External /> LinkedIn
                 </a>
                 <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="panel-action panel-action-row">
-                  <Document /> Résumé
+                  <Document /> Resume
                 </a>
               </div>
             </div>

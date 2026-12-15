@@ -73,6 +73,10 @@ describe("settledT", () => {
     const t = settledT(dwellT(stationAnchor("wall"), "wall"));
     for (let i = 0; i < WALL_FRAMES; i++) expect(frameAngle(t, i, WALL_FRAMES)).toBeCloseTo(0);
   });
+  it("has every featured book out where the Specials button stops", () => {
+    const t = settledT(dwellT(stationAnchor("specials"), "specials"));
+    for (let i = 0; i < 6; i++) expect(trayOffset(t, i, 6)).toBeCloseTo(0);
+  });
   it("still starts at 0 and plays through on the way in", () => {
     expect(settledT(0)).toBe(0);
     expect(settledT(0.2)).toBeGreaterThan(0);

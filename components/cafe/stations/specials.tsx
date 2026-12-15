@@ -18,7 +18,7 @@ import { Ink, Toon } from "@/components/cafe/kit";
 import { Label } from "@/components/cafe/text3d";
 import { BOOK_COLORS, CHARCOAL } from "@/components/cafe/palette";
 import type { Project } from "@/data/portfolio";
-import { dwellT, trayOffset } from "@/lib/cafe/choreo";
+import { dwellT, settledT, trayOffset } from "@/lib/cafe/choreo";
 import { openProject } from "@/lib/cafe/project-sheet";
 import { getProgress } from "@/lib/cafe/scroll";
 import { STATIONS, stationYaw } from "@/lib/cafe/stations";
@@ -106,9 +106,11 @@ export default function Specials({ items }: { items: SpecialItem[] }) {
     lastT.current = t;
     if (light.current) light.current.intensity = GLOW * t;
     if (soldOut.current) soldOut.current.visible = t > 0.05;
+    // Every featured book is out where the Specials button stops.
+    const out = settledT(t);
     featured.current.forEach((g, i) => {
       if (!g) return;
-      const pulled = 1 - trayOffset(t, i, items.length);
+      const pulled = 1 - trayOffset(out, i, items.length);
       g.position.z = -0.1 + pulled * 0.26;
       const label = labels.current[i];
       if (label) label.visible = pulled > 0.05;

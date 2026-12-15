@@ -187,7 +187,7 @@ export const experienceData: Experience[] = [
     title: "Software Engineering Intern",
     organization: "ED3N Ventures",
     logos: ["eden"],
-    period: "July 2026 – Present",
+    period: "July 2026 – December 2026",
     description: [
       "Redesigned the onboarding system prompt of onnit.ai, a personal AI agent, from beta-tester feedback, and moved 12 previously dissatisfied testers to full use of the agent",
       "Reverse-engineered an undocumented third-party agent API to ship a FastAPI backend for Telegram and WhatsApp agent onboarding, growing backend tests from 23 to 40",

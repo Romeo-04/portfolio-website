@@ -62,7 +62,7 @@ export const stopCopy = {
       ["Error vs. baseline", "32–70% lower"],
       ["PJDSC 2026", "Champion"],
     ],
-    open: "Open EpiLag-PH",
+    open: "Open app",
   },
   kitako: {
     headline: "Photo search that speaks Taglish and runs entirely on the phone.",
@@ -91,7 +91,7 @@ export const stopCopy = {
       ["My role", "Head of Development, Backend"],
       ["Built", "QR registration, door scanners"],
     ],
-    open: "Visit CS Expo",
+    open: "Visit site",
   },
   homestead: {
     headline: "Up to four astronauts scavenge parts, build a spacecraft, fly it and land.",
@@ -102,7 +102,7 @@ export const stopCopy = {
       ["Team", "Six people"],
       ["My seat", "Pilot and Comms: two of the four flight stations"],
     ],
-    open: "Play Homestead",
+    open: "Play it",
   },
 } satisfies Record<string, StopCopy>;
 export type StopSlug = keyof typeof stopCopy;
@@ -138,7 +138,7 @@ export const readLine = [
 export const doorLines = {
   ready: "This code is real. Point your phone at it.",
   readyOnPhone: "This code is real. Try another phone.",
-  scan: "Scan this ticket",
+  scan: "Scan ticket",
   accepted: "Ticket accepted. Now try to sneak in twice.",
   scanAgain: "Scan it again",
   refused: "Already used. The door scanners catch duplicates, even offline.",

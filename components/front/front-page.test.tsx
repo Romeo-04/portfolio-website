@@ -1,0 +1,80 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import FrontPage from "@/components/front/front-page";
+import { stops } from "@/data/front-page";
+import {
+  achievementsData,
+  certificationsData,
+  experienceData,
+  personalInfo,
+  projectsData,
+  skillsData,
+  type Project,
+} from "@/data/portfolio";
+
+const repo: Project = {
+  id: 900,
+  title: "New Repo",
+  slug: "repo-new-repo",
+  pitch: "A repo that nobody has written a sticker for yet.",
+  description: [],
+  techStack: ["TypeScript"],
+  category: "Tool",
+  role: "Developer",
+  featured: false,
+  demoUrl: "",
+  repoUrl: "https://github.com/example/new-repo",
+};
+
+/** The text a visitor reads: curly quotes and entities do not count as a difference. */
+const plain = (text: string) =>
+  text.replace(/&amp;/g, "&").replace(/&#x27;|’/g, "'").replace(/&quot;|[“”]/g, '"');
+const html = plain(renderToStaticMarkup(<FrontPage repos={[repo]} ticketFont="" />));
+const hrefs = [...html.matchAll(/ href="([^"]*)"/g)].map((m) => m[1]);
+
+describe("FrontPage", () => {
+  it("has a way to every project", () => {
+    for (const p of [...projectsData, repo]) expect(html, p.slug).toContain(`data-project="${p.slug}"`);
+    for (const p of projectsData.filter((p) => p.featured)) {
+      expect(hrefs).toContain(p.demoUrl);
+      if (p.repoUrl) expect(hrefs).toContain(p.repoUrl);
+    }
+  });
+
+  it("says every role, award, skill and certificate", () => {
+    for (const r of experienceData) for (const text of [r.title, r.organization, r.period]) expect(html).toContain(plain(text));
+    for (const a of achievementsData) expect(html).toContain(plain(a.event ?? a.title));
+    for (const s of skillsData.flatMap((c) => c.skills)) expect(html).toContain(`<li>${s.name}</li>`);
+    for (const c of certificationsData) for (const text of [c.title, c.issuer]) expect(html).toContain(plain(text));
+  });
+
+  it("has every contact link, the résumé and the 3D café", () => {
+    const { email, github, linkedin, resumeUrl } = personalInfo;
+    for (const href of [`mailto:${email}`, github, linkedin, resumeUrl, "/walk-in"]) expect(hrefs).toContain(href);
+  });
+
+  it("has a target for every link inside the page, and no empty link", () => {
+    const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+    for (const [id] of stops) expect(ids).toContain(id);
+    for (const href of hrefs) {
+      expect(href).not.toBe("");
+      if (href.startsWith("#")) expect(ids).toContain(href.slice(1));
+    }
+  });
+
+  it("links a recipe to the café's menu, or to GitHub for a repo", () => {
+    expect(hrefs).toContain("/walk-in#epilag");
+    expect(hrefs).toContain(repo.repoUrl);
+  });
+
+  it("names the project in every link that says only what it does", () => {
+    const labels = [...html.matchAll(/<a [^>]*aria-label="([^"]*)"/g)].map((m) => m[1]);
+    for (const label of ["Open app: EpiLag-PH", "Visit site: CS Expo 2026 Website", "Play it: Homestead"]) {
+      expect(labels).toContain(label);
+    }
+  });
+
+  it("has one main heading", () => {
+    expect(html.match(/<h1/g)).toHaveLength(1);
+  });
+});

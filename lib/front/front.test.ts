@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { projectsData } from "@/data/portfolio";
+import { STAMP_LOGOS } from "@/data/stamp-logos";
 import { codeForm, honeycomb, spriteForm, toRgb } from "@/lib/front/beans/forms";
 import { movedTo } from "@/lib/front/old-links";
 import { EXPO_CODE, MOSQUITO } from "@/lib/front/pictures";
 import { SCENES, isCup, phoneZone } from "@/lib/front/scenes";
 import { CUTOUTS, cutoutPath, dripPath } from "@/lib/front/shapes";
+import { STAMP_WORDS, STICKER_EDGE, placeLogo, spray } from "@/lib/front/stamps";
 import { capital, inWords, orderStickers, shorten, stickerFor } from "@/lib/front/stickers";
 import { STACKED, toScreen, toWorld, worldWidth, type View } from "@/lib/front/view";
 
@@ -64,6 +66,34 @@ describe("shapes", () => {
 
   it("never draws a broken number", () => {
     for (const d of [...CUTOUTS.map((s) => cutoutPath(s, 9)), dripPath(9)]) expect(d).not.toMatch(/NaN|undefined|Infinity/);
+  });
+});
+
+describe("stamps", () => {
+  it("keeps every logo and its edge above the words, however it leans", () => {
+    for (const [name, { size }] of Object.entries(STAMP_LOGOS)) {
+      for (let lean = -12; lean <= 12; lean += 4) {
+        const { left, top, width, height } = placeLogo(size, lean);
+        expect(width / height, name).toBeCloseTo(size[0] / size[1], 1);
+        const turn = (lean * Math.PI) / 180;
+        const corners = [-1, 1].flatMap((x) => [-1, 1].map((y) => (x * width * Math.sin(turn) + y * height * Math.cos(turn)) / 2));
+        expect(top + height / 2 + Math.max(...corners) + STICKER_EDGE, `${name} at ${lean}`).toBeLessThanOrEqual(STAMP_WORDS + 0.02);
+        expect(left).toBeGreaterThan(10);
+        expect(left + width).toBeLessThan(90);
+      }
+    }
+  });
+
+  it("throws the same drops every time, and none onto the year of the stamp above", () => {
+    expect(spray(13, 7, 27)).toEqual(spray(13, 7, 27));
+    for (let seed = 0; seed < 200; seed++) {
+      for (const { x, y, r } of spray(seed, 7, 27)) {
+        expect(y - r).toBeGreaterThan(-16);
+        expect(y).toBeLessThan(27);
+        expect(x - r).toBeGreaterThan(0);
+        expect(x + r).toBeLessThan(100);
+      }
+    }
   });
 });
 

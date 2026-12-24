@@ -974,6 +974,8 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
   }
   &:not(.live) :is(.gauge, .swat, .launch) { visibility: hidden; }
   &.nogl :is(.gauge, .swat, .launch, .finder) { display: none !important; }
+  /* The printed code waits for the beans. Without beans it shows at once. */
+  &.nogl .code-card.on svg { transition-delay: 0s; }
 
   /* --- Without JavaScript: no pinning, every scene in turn ---------------- */
   @media (scripting: none) {
@@ -981,12 +983,12 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .pin { height: auto; overflow: visible; }
     .stage > i,
     .top-bar .fold,
+    .stamp-card,
     .gauge,
     .swat,
     .scan,
     .launch,
-    .chips,
-    .search { display: none !important; }
+    .finder { display: none !important; }
     .pin { position: static; user-select: auto; -webkit-user-select: auto; padding: 120px 5vw 60px; }
     .scene { position: static; padding-block: 24px; }
     .scene > *,

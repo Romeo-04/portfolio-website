@@ -1,6 +1,7 @@
+import Link from "next/link";
 import DrinkIllustration from "@/components/menu/drink-illustration";
 import MenuNav from "@/components/menu/menu-nav";
-import { ArrowRight, Code, Document, External, Mail } from "@/components/ui/icons";
+import { ArrowRight, Code, Cup, Document, External, Mail } from "@/components/ui/icons";
 import {
   aboutData,
   achievementName,
@@ -151,6 +152,9 @@ export default function QuickOrderMenu({ specials }: { specials: Project[] }) {
           <a href={personalInfo.resumeUrl} target="_blank" rel="noopener noreferrer" className="menu-cta">
             <Document size={16} /> Resume
           </a>
+          <Link href="/" className="menu-cta menu-cta-wide">
+            <Cup size={16} /> Front page
+          </Link>
         </div>
       </header>
 

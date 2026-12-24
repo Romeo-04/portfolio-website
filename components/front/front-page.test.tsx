@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import FrontPage from "@/components/front/front-page";
@@ -11,6 +12,7 @@ import {
   skillsData,
   type Project,
 } from "@/data/portfolio";
+import { STAMP_LOGOS } from "@/data/stamp-logos";
 
 const repo: Project = {
   id: 900,
@@ -46,6 +48,12 @@ describe("FrontPage", () => {
     for (const a of achievementsData) expect(html).toContain(plain(a.event ?? a.title));
     for (const s of skillsData.flatMap((c) => c.skills)) expect(html).toContain(`<li>${s.name}</li>`);
     for (const c of certificationsData) for (const text of [c.title, c.issuer]) expect(html).toContain(plain(text));
+  });
+
+  it("ships the logos that the stamps use, and no others", () => {
+    const used = new Set(achievementsData.flatMap((a) => (a.logo ? [`${a.logo}.webp`] : [])));
+    expect(readdirSync("public/front/stamps").sort()).toEqual([...used].sort());
+    expect(Object.keys(STAMP_LOGOS).map((name) => `${name}.webp`).sort()).toEqual([...used].sort());
   });
 
   it("has every contact link, the résumé and the 3D café", () => {

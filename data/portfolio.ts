@@ -5,6 +5,8 @@
 // Search for "ADD_" prefixed strings to find all placeholders.
 // ============================================================
 
+import type { StampLogoName } from "@/data/stamp-logos";
+
 // --- Site Configuration ---
 export const siteConfig = {
   name: "Jhezra A. Tolentino",
@@ -649,6 +651,8 @@ export interface Achievement {
   year: string;
   description: string;
   tier: "gold" | "silver" | "bronze" | "special";
+  /** The logo on its stamp on the front page. The first three awards have a wall of their own. */
+  logo?: StampLogoName;
 }
 
 /** An achievement on one line, for lists: "Champion — CyberXploit". */
@@ -690,6 +694,7 @@ export const achievementsData: Achievement[] = [
     year: "2026",
     description: "Placed second in the GDG PUP SEEN Capture-the-Flag",
     tier: "silver",
+    logo: "gdg-pup",
   },
   {
     title: "3rd Place",
@@ -697,6 +702,7 @@ export const achievementsData: Achievement[] = [
     year: "2026",
     description: "Placed third in the P&G Next AIdeathon Business Case Challenge, in the AI Engineer role",
     tier: "bronze",
+    logo: "pg",
   },
   {
     title: "3rd Place",
@@ -704,24 +710,28 @@ export const achievementsData: Achievement[] = [
     year: "2026",
     description: "Placed third in the FEU Tech OpenAI Campus Hackathon",
     tier: "bronze",
+    logo: "openai",
   },
   {
     title: "Rank 2 Top Performing Student",
     year: "A.Y. 2023–2024",
     description: "Ranked 2nd among top performing students for the academic year",
     tier: "gold",
+    logo: "feu-tech",
   },
   {
     title: "DOST-SEI Scholar",
     year: "Ongoing",
     description: "Scholar of the Department of Science and Technology's Science Education Institute",
     tier: "special",
+    logo: "dost",
   },
   {
     title: "University Elite Scholar",
     year: "Ongoing",
     description: "University Elite Scholar at FEU Institute of Technology",
     tier: "special",
+    logo: "feu-tech",
   },
   {
     title: "Top 10 Finalist",
@@ -729,6 +739,7 @@ export const achievementsData: Achievement[] = [
     year: "2026",
     description: "Top 10 finalist in the CSSprint Hackathon at the University of Santo Tomas",
     tier: "silver",
+    logo: "ust-css",
   },
   {
     title: "Finalist",
@@ -736,6 +747,7 @@ export const achievementsData: Achievement[] = [
     year: "2026",
     description: "Finalist in Start-A-Ton, the START-DOST Datathon",
     tier: "silver",
+    logo: "start-dost",
   },
   {
     title: "Finalist",
@@ -743,30 +755,35 @@ export const achievementsData: Achievement[] = [
     year: "2025",
     description: "Finalist in Algolympics, the national competitive programming contest",
     tier: "silver",
+    logo: "up-acm",
   },
   {
     title: "Consistent Gold Dean's Lister",
     year: "Ongoing",
     description: "Gold Dean's List standing every term, with a 3.8 / 4.00 GPA",
     tier: "gold",
+    logo: "feu-tech",
   },
   {
     title: "Rank 3 Top Performing Student",
     year: "A.Y. 2025–2026",
     description: "Ranked 3rd among top performing students for the academic year",
     tier: "gold",
+    logo: "feu-tech",
   },
   {
     title: "Rank 8 Top Performing Student",
     year: "A.Y. 2024–2025",
     description: "Ranked 8th among top performing students for the academic year",
     tier: "gold",
+    logo: "feu-tech",
   },
   {
     title: "TOPCIT Level 3 (Competent)",
     year: "2025",
     description: "Level 3 in the 13th national Test of Practical Competency in IT",
     tier: "silver",
+    logo: "topcit",
   },
   {
     title: "3rd Runner-Up",
@@ -774,6 +791,7 @@ export const achievementsData: Achievement[] = [
     year: "2024",
     description: "Third runner-up in First Gen Code Green, a national pitching competition",
     tier: "bronze",
+    logo: "first-gen",
   },
   // Not on the current résumé; kept from the earlier list.
   {
@@ -781,6 +799,7 @@ export const achievementsData: Achievement[] = [
     year: "2024",
     description: "Selected as a DataCamp Scholar for demonstrating data science aptitude",
     tier: "special",
+    logo: "datacamp",
   },
   {
     title: "3rd Placer",
@@ -788,6 +807,7 @@ export const achievementsData: Achievement[] = [
     year: "2023",
     description: "Placed third in the Kode Kombat Subservience programming competition",
     tier: "bronze",
+    logo: "feu-tech-acm",
   },
 ];
 

@@ -181,6 +181,7 @@ export const SCENES: readonly Scene[] = [
     box: box(53, 12, 39, 32),
     gap: { after: 2, width: 3 },
     phoneBoxes: [box(4, 10, 92, 14)],
+    phoneGap: { after: 2, width: 4 },
     aboveTicket: true,
     form: "code",
     place: (v, zone) => (v.phone ? middle(zone(0.74)) : { x: -worldWidth(v) * 0.235, y: 0.15, h: Math.min(6, worldWidth(v) * 0.36) }),

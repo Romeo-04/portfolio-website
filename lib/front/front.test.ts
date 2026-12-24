@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { projectsData } from "@/data/portfolio";
 import { codeForm, honeycomb, spriteForm, toRgb } from "@/lib/front/beans/forms";
@@ -6,10 +7,11 @@ import { EXPO_CODE, MOSQUITO } from "@/lib/front/pictures";
 import { SCENES, isCup, phoneZone } from "@/lib/front/scenes";
 import { CUTOUTS, cutoutPath, dripPath } from "@/lib/front/shapes";
 import { capital, inWords, orderStickers, shorten, stickerFor } from "@/lib/front/stickers";
-import { toScreen, toWorld, worldWidth, type View } from "@/lib/front/view";
+import { STACKED, toScreen, toWorld, worldWidth, type View } from "@/lib/front/view";
 
 const desktop: View = { width: 1440, height: 900, pin: 900, phone: false };
 const phone: View = { width: 390, height: 844, pin: 760, phone: true };
+const uprightTablet: View = { width: 820, height: 1180, pin: 1180, phone: true };
 
 describe("old links", () => {
   it("sends stations and menu sections to the same content", () => {
@@ -78,15 +80,22 @@ describe("screen and world", () => {
 });
 
 describe("scenes", () => {
-  it("keeps a phone picture between the title and the ticket", () => {
+  it.each([
+    ["phone", phone],
+    ["upright tablet", uprightTablet],
+  ])("keeps the picture on a %s between the title and the ticket", (_, view) => {
     const title = { x: 4, y: 10, w: 92, h: 15 };
     const ticket = 300;
-    const zone = phoneZone(phone, title, ticket);
-    const top = toScreen(phone, 0, zone.y + zone.h / 2).y;
-    const bottom = toScreen(phone, 0, zone.y - zone.h / 2).y;
-    expect(top).toBeGreaterThan(0.25 * phone.pin);
-    expect(bottom).toBeLessThan(phone.pin - ticket);
+    const zone = phoneZone(view, title, ticket);
+    const top = toScreen(view, 0, zone.y + zone.h / 2).y;
+    const bottom = toScreen(view, 0, zone.y - zone.h / 2).y;
+    expect(top).toBeGreaterThan(0.25 * view.pin);
+    expect(bottom).toBeLessThan(view.pin - ticket);
     expect(zone.h).toBeGreaterThan(1);
+  });
+
+  it("stacks the stage under the same condition in the styles and in the script", () => {
+    expect(readFileSync("components/front/front.css", "utf8")).toContain(`@media ${STACKED} {`);
   });
 
   it("never gives a picture a negative height", () => {

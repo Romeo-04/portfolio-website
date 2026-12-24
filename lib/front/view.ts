@@ -17,8 +17,12 @@ export interface View {
   height: number;
   /** the height of the pinned stage: what is visible with the address bar shown */
   pin: number;
+  /** the stacked layout: see STACKED */
   phone: boolean;
 }
+
+/** Any screen held upright, or a narrow window, stacks the title, the picture and the ticket. front.css has the same query. */
+export const STACKED = "(orientation: portrait), (max-width: 759px) and (min-height: 500px)";
 
 export const WORLD = 10;
 

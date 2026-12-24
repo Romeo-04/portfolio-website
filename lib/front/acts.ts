@@ -251,7 +251,7 @@ export function createActs(stage: StageControls, signal: AbortSignal): Acts {
     kislap: () => words.forEach((word) => read(word, false)),
     "cs-expo-2026"() {
       scans = 0;
-      door.textContent = stage.view.phone ? doorLines.readyOnPhone : doorLines.ready;
+      door.textContent = stage.view.width < 760 ? doorLines.readyOnPhone : doorLines.ready;
       scanButton.textContent = doorLines.scan;
     },
     homestead() {

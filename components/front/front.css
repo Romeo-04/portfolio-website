@@ -865,18 +865,39 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .go { padding: 12px 20px 11px; }
     .stamp-card { gap: 3px; padding: 9px 8px; }
   }
-  @media (max-width: 759px) {
-    & { font-size: 16px; }
-    .top-bar { inset: 12px 12px auto; }
-    .stamp-card { display: none; }
-    .logo { font-size: 22px; padding: 11px 15px 10px; }
+  /* The stacked stage: title, picture, ticket. For any screen held upright, or a
+     narrow window. lib/front/view.ts holds the same query. */
+  @media (orientation: portrait), (max-width: 759px) and (min-height: 500px) {
+    .stamp-card,
+    .search,
+    .s-homestead .rows.side { display: none; }
     .ticket,
     .s-top .ticket,
     .s-epilag .ticket,
     .s-kitako .ticket,
     .s-kislap .ticket,
     .s-cs-expo-2026 .ticket,
-    .s-homestead .ticket { left: 12px; right: 12px; width: auto; bottom: 12px; padding: 18px 18px 28px; --r: 0deg; }
+    .s-homestead .ticket,
+    .s-wall ol { --r: 0deg; left: 12px; right: 12px; bottom: 12px; width: auto; max-width: 620px; margin-inline: auto; }
+    .ticket h2 { font-size: 30px; }
+    .s-top h1 { font-size: 44px; }
+    .s-top h1 span { display: inline; font-size: 0.66em; }
+    .s-top .right { right: auto; left: 14px; bottom: calc(var(--tk, 240px) + 26px); }
+    .alert-key { right: auto; left: 10px; top: 26%; white-space: nowrap; }
+    .finder { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--tk, 306px) + 20px); height: auto; }
+    .chips { justify-content: center; }
+    .award { top: 24%; right: 16px; }
+    .s-wall ol { bottom: 16px; }
+    .s-wall li:nth-child(2) { margin: 0; }
+    #checkout { padding: 62vh 12px 24px; justify-content: center; }
+    #checkout .gauge { left: 16px; top: 46vh; bottom: auto; }
+    .receipt .ticket { left: 0; right: 0; bottom: 0; }
+  }
+  @media (max-width: 759px) {
+    & { font-size: 16px; }
+    .top-bar { inset: 12px 12px auto; }
+    .logo { font-size: 22px; padding: 11px 15px 10px; }
+    .ticket { padding: 18px 18px 28px; }
     .ticket h2,
     .ticket h1 { font-size: 23px; }
     .ticket p { margin-top: 8px; font-size: 16px; line-height: 1.38; }
@@ -885,29 +906,22 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .acts a:not(.go) { padding: 14px 0 13px; }
     .go { font-size: 19px; padding: 14px 20px 13px; }
     .s-top h1 { font-size: 33px; }
-    .s-top h1 span { display: inline; font-size: 0.66em; margin-left: 0; }
-    .s-top .right { right: auto; left: 14px; bottom: calc(var(--tk, 240px) + 26px); gap: 0; }
     .gauge { width: 104px; }
     .gauge b { font-size: 15px; }
-    .alert-key { right: auto; left: 10px; top: 26%; padding: 9px 10px; font-size: 13px; white-space: nowrap; background: #2a0f06; }
+    .alert-key { padding: 9px 10px; font-size: 13px; }
     .alert-key li { gap: 7px; }
     .alert-key i { width: 12px; height: 16px; }
     .alert-key p { display: none; }
     .alert-key li:first-child { margin-top: 0; }
     .chips button { padding: 14px 11px 13px; font-size: 15px; }
     .chips { gap: 6px; }
-    .search { padding: 9px 14px; font-size: 16px; display: none; }
-    .finder { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--tk, 306px) + 20px); height: auto; }
-    .chips { justify-content: center; }
     .read-line button { font-size: 21px; padding: 12px 11px 11px; }
     .read-line { gap: 6px; margin-top: 10px; }
-    .award { top: 24%; right: 16px; width: 100px; }
+    .award { width: 100px; }
     .door { min-height: 2.7em; }
     .s-cs-expo-2026 .rows { font-size: 14px; }
-    .s-homestead .rows.side { position: absolute; opacity: 0; display: none; }
-    .s-wall ol { left: 12px; right: 12px; width: auto; bottom: 16px; gap: 8px; }
+    .s-wall ol { gap: 8px; }
     .s-wall li { padding: 13px 16px 12px; }
-    .s-wall li:nth-child(2) { margin: 0; }
     .room { padding-inline: 18px; }
     .room > h2 + p { font-size: 18px; }
     .stamps { margin: 36px -8px 0; }
@@ -940,9 +954,7 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .badge { width: min(300px, 82%); margin: 0 auto; padding-top: 210px; }
     .badge::before { height: 236px; }
     .layer { padding-inline: 18px; }
-    #checkout { padding: 62vh 12px 24px; }
-    #checkout .gauge { left: 16px; top: 46vh; bottom: auto; }
-    .receipt .ticket { left: 0; right: 0; bottom: 0; padding: 24px 20px 38px; }
+    .receipt .ticket { padding: 24px 20px 38px; }
     .receipt .rows { font-size: 15px; }
   }
   @media (max-width: 759px) and (max-height: 720px) {
@@ -953,6 +965,43 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .chips button { flex: none; }
     .stage .rows { display: none; }
     .scene .ticket p { line-height: 1.3; }
+  }
+  /* A phone on its side: the ticket stays beside the picture, and fits under the header. */
+  @media (orientation: landscape) and (max-height: 499px) {
+    .stamp-card,
+    .search,
+    .stage .rows { display: none; }
+    .top-bar { inset: 8px 12px auto; }
+    .ticket { padding: 14px 18px 24px; }
+    .s-top .ticket,
+    .s-epilag .ticket,
+    .s-kitako .ticket,
+    .s-kislap .ticket,
+    .s-cs-expo-2026 .ticket,
+    .s-homestead .ticket,
+    .s-wall ol { bottom: 8px; width: 44vw; }
+    .s-kislap .ticket { width: 52vw; }
+    .s-kitako .ticket,
+    .s-cs-expo-2026 .ticket,
+    .s-wall ol { right: 4vw; }
+    .ticket h2 { font-size: 20px; }
+    .s-top h1 { font-size: 30px; }
+    .ticket p { margin-top: 6px; font-size: 15px; line-height: 1.3; }
+    .acts { margin-top: 8px; gap: 4px 14px; }
+    .go { font-size: 18px; padding: 12px 16px 11px; }
+    .door { min-height: 0; }
+    .read-line { margin-top: 8px; gap: 6px; }
+    .read-line button { font-size: 18px; padding: 9px 10px 8px; }
+    .s-top .right { right: 4vw; bottom: 8px; }
+    .gauge { width: 100px; }
+    .gauge b { font-size: 15px; }
+    .finder { top: auto; bottom: 8px; height: auto; }
+    .chips { gap: 6px; }
+    .chips button { font-size: 14px; padding: 10px 11px 9px; }
+    .s-wall ol { gap: 6px; }
+    .s-wall li { padding: 9px 16px 8px; }
+    .s-wall h3 { font-size: 18px; }
+    .s-wall li p { margin-top: 2px; font-size: 14px; line-height: 1.3; }
   }
   @media (max-width: 369px) {
     .rows,

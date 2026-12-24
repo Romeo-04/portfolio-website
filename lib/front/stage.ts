@@ -13,7 +13,7 @@ import type { BeanEngine } from "@/lib/front/beans/engine";
 import type { Form, PictureName } from "@/lib/front/beans/forms";
 import { createFlood, type Flood } from "@/lib/front/flood";
 import { CHECKOUT, SCENES, isCup, mouthOf, phoneZone, type FormName, type Place } from "@/lib/front/scenes";
-import { toScreen, toWorld, worldWidth, type Point, type View } from "@/lib/front/view";
+import { STACKED, toScreen, toWorld, worldWidth, type Point, type View } from "@/lib/front/view";
 import { createWords, type Words } from "@/lib/front/words";
 
 /** The shortest time between two scenes, so that fast scrolling does not start seven explosions at once. */
@@ -265,7 +265,7 @@ class Show implements StageControls {
       width: document.documentElement.clientWidth,
       height: this.canvas.clientHeight,
       pin: this.pin.clientHeight,
-      phone: window.matchMedia("(max-width: 759px)").matches,
+      phone: window.matchMedia(STACKED).matches,
     };
     const old = this.view;
     if (view.width === old.width && view.height === old.height && view.pin === old.pin) return;

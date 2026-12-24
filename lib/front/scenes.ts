@@ -183,7 +183,7 @@ export const SCENES: readonly Scene[] = [
     phoneBoxes: [box(4, 10, 92, 14)],
     aboveTicket: true,
     form: "code",
-    place: (v, zone) => (v.phone ? middle(zone(0.74)) : { x: -worldWidth(v) * 0.235, y: 0.15, h: 6 }),
+    place: (v, zone) => (v.phone ? middle(zone(0.74)) : { x: -worldWidth(v) * 0.235, y: 0.15, h: Math.min(6, worldWidth(v) * 0.36) }),
   },
   {
     id: "homestead",
@@ -209,7 +209,7 @@ export const SCENES: readonly Scene[] = [
     box: box(3, 12, 90, 36),
     phoneBoxes: [box(4, 10, 92, 14)],
     form: "three",
-    place: (v, zone) => (v.phone ? middle(zone(0.86)) : { x: -worldWidth(v) * 0.23, y: -1.5, h: 5.7 }),
+    place: (v, zone) => (v.phone ? middle(zone(0.86)) : { x: -worldWidth(v) * 0.23, y: -1.5, h: Math.min(5.7, worldWidth(v) * 0.36) }),
   },
   {
     id: "checkout",

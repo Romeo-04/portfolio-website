@@ -1,8 +1,10 @@
 # Jhez Café
 
-A personal portfolio, built as a 3D café that visitors walk through. The same content is also a
-plain HTML menu, for phones, search engines and browsers without WebGL. It must never become a
-showpiece that hides the content: everything in the café can also be read in the menu.
+A personal portfolio with two pages. The front page, `/`, is the café blown up: coffee beans form
+every project while the visitor scrolls. `/walk-in` is a 3D café that visitors walk through, with
+the same content as a plain HTML menu for phones, search engines and browsers without WebGL. It must
+never become a showpiece that hides the content: everything on the front page is in its HTML, and
+everything in the 3D café can also be read in the menu.
 
 This repository is public, and `main` deploys to https://jhez-cafe.vercel.app.
 
@@ -19,10 +21,12 @@ npx tsc --noEmit && npm run lint && npm test && npm run build   # full gate, onc
 
 ```
 app/               the page, metadata and global styles
-components/cafe/   the 3D café and its panels
+components/front/  the front page: its content, styles and the script that starts it
+components/cafe/   the 3D café at /walk-in, and its panels
 components/menu/   the plain HTML menu
-data/              all content: projects, experience, awards, notes on GitHub repos
-lib/               logic without rendering, with its tests beside it
+data/              all content: projects, experience, awards, the front page's short lines
+lib/front/         the front page's stage: the beans, the paint, the big words, the toys
+lib/               other logic without rendering, with its tests beside it
 public/            images and compressed 3D models
 docs/              specs, plans and model credits
 ```
@@ -55,7 +59,7 @@ requests" covers the ones open at that moment, not the next one.
 ## Rules that must never break
 
 1. Every piece of content in `data/portfolio.ts` also appears in the Quick Order menu. So does every
-   repo on the specials shelf.
+   repo on the specials shelf. The front page links to every project.
 2. Text that a visitor reads is true, and the owner sees new text about them before it goes live.
 3. Never print, log or commit a secret. Do not read `.env` files into output.
 4. No AI attribution on a commit or a pull request: no co-author trailer, no "Generated with" line.

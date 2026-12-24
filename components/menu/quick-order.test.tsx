@@ -57,6 +57,10 @@ describe("QuickOrderMenu", () => {
     expect(html).not.toContain('href=""');
   });
 
+  it("has a way back to the front page", () => {
+    expect(html).toMatch(/<a [^>]*href="\/"/);
+  });
+
   it("shows sold out when there are no specials", () => {
     expect(html).toContain("Sold out");
   });

@@ -1,19 +1,13 @@
-import CafeShell from "@/components/cafe/cafe-shell";
-import QuickOrderMenu from "@/components/menu/quick-order";
-import { projectsData } from "@/data/portfolio";
-import { drinkRepoNames, selectSpecials, specialProject } from "@/lib/cafe/specials";
-import { getGithubRepos } from "@/lib/github";
+import type { Viewport } from "next";
+import { Courier_Prime } from "next/font/google";
+import FrontPage from "@/components/front/front-page";
+import { loadSpecials } from "@/lib/cafe/load-specials";
+
+const ticket = Courier_Prime({ variable: "--font-ticket", subsets: ["latin"], weight: "700", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#f5330f" };
 
 export default async function Home() {
-  const repos = await getGithubRepos();
-  // getGithubRepos already drops githubExclude; here we only hide drinks.
-  const specials = selectSpecials(repos, drinkRepoNames(projectsData)).map((repo) => ({
-    project: specialProject(repo),
-    language: repo.language,
-  }));
-  return (
-    <CafeShell specials={specials}>
-      <QuickOrderMenu specials={specials.map((s) => s.project)} />
-    </CafeShell>
-  );
+  const specials = await loadSpecials();
+  return <FrontPage repos={specials.map((s) => s.project)} ticketFont={ticket.variable} />;
 }

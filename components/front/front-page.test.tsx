@@ -2,6 +2,7 @@ import { readdirSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import FrontPage from "@/components/front/front-page";
+import { champions } from "@/components/front/stage";
 import { stops } from "@/data/front-page";
 import {
   achievementsData,
@@ -32,6 +33,7 @@ const repo: Project = {
 const plain = (text: string) =>
   text.replace(/&amp;/g, "&").replace(/&#x27;|’/g, "'").replace(/&quot;|[“”]/g, '"');
 const html = plain(renderToStaticMarkup(<FrontPage repos={[repo]} ticketFont="" />));
+const words = html.replace(/<[^>]+>/g, "");
 const hrefs = [...html.matchAll(/ href="([^"]*)"/g)].map((m) => m[1]);
 
 describe("FrontPage", () => {
@@ -45,9 +47,22 @@ describe("FrontPage", () => {
 
   it("says every role, award, skill and certificate", () => {
     for (const r of experienceData) for (const text of [r.title, r.organization, r.period]) expect(html).toContain(plain(text));
-    for (const a of achievementsData) expect(html).toContain(plain(a.event ?? a.title));
+    for (const a of achievementsData) expect(words).toContain(plain(a.event ?? a.title));
     for (const s of skillsData.flatMap((c) => c.skills)) expect(html).toContain(`<li>${s.name}</li>`);
     for (const c of certificationsData) for (const text of [c.title, c.issuer]) expect(html).toContain(plain(text));
+  });
+
+  it("puts the title, the year and the logo of each award on its stamp", () => {
+    const awards = achievementsData.filter((a) => !champions.includes(a));
+    const stamps = html.split('<ul class="stamps">')[1].split("</ul>")[0].split("</li>").slice(0, -1);
+    expect(stamps).toHaveLength(awards.length);
+    awards.forEach((award, i) => {
+      const text = stamps[i].replace(/<[^>]+>/g, "");
+      expect(text).toBe(plain([award.title, award.event].filter(Boolean).join(", ") + award.year.replace("A.Y. ", "")));
+      expect(award.logo, text).toBeDefined();
+      expect(stamps[i]).toContain(`src="/front/stamps/${award.logo}.webp"`);
+      expect(stamps[i]).toContain(`alt="${STAMP_LOGOS[award.logo!].name}"`);
+    });
   });
 
   it("ships the logos that the stamps use, and no others", () => {

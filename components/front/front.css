@@ -549,23 +549,73 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
   }
   #loyalty { background: var(--foam); color: var(--ink); }
   #loyalty > h2 { color: var(--red); --fs: 12.4vw; }
-  .stamps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 0; margin: 56px -2vw 0; }
-  .stamps li {
-    position: relative;
-    width: clamp(196px, 16.6%, 250px);
-    aspect-ratio: 1;
+  /* A stamp: its paper, a splash that stops at a curve like the lip of a cup, the logo, the words. */
+  .stamps {
+    --li: min(25%, 380px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 40px 0;
+    margin: 96px 0 0;
+  }
+  .stamps li { position: relative; width: var(--li); aspect-ratio: 1; color: var(--t); isolation: isolate; container-type: inline-size; }
+  .stamps svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stamps .splash { top: -30%; height: 82%; clip-path: ellipse(74% 100% at 50% 0); }
+  .stamps .splash g { transform-origin: 50px 28px; }
+  .stamps .decal { position: absolute; rotate: var(--lean); }
+  .stamps .decal svg { overflow: visible; }
+  .stamps img { position: relative; display: block; width: 100%; height: 100%; }
+  .stamps p {
+    position: absolute;
+    inset: 53% 20% 15%;
     display: grid;
     place-content: center;
     text-align: center;
-    color: var(--t);
-    padding: 0 36px;
-    isolation: isolate;
   }
-  .stamps svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .stamps b { font: clamp(18px, 1.45vw, 22px)/1.04 var(--font-lilita); font-weight: 400; text-wrap: balance; }
-  .stamps span {
-    font: 700 15px/1.2 var(--font-ticket), monospace;
-    margin-top: 7px;
+  .stamps b { font: 7.2cqi/1.04 var(--font-lilita); font-weight: 400; text-wrap: balance; }
+  .stamps b span { white-space: nowrap; }
+  .stamps .rank { display: block; }
+  /*
+    The year bends along the ring, as on a postmark. A line in the paper's
+    colour, as long as the --n characters of the year, covers the dashes under
+    it. 124px is the length of half the ring.
+  */
+  .stamps .year {
+    --size: 5px;
+    --gap: calc(var(--n) * (var(--size) * 0.6 + 0.3px) + 2.4px);
+  }
+  .stamps .year path {
+    fill: none;
+    stroke: var(--p);
+    stroke-width: 2.4px;
+    stroke-dasharray: 0 calc((124px - var(--gap)) / 2) var(--gap) 124px;
+  }
+  .stamps .year text { font: 700 var(--size)/1 var(--font-ticket), monospace; letter-spacing: 0.3px; fill: var(--t); }
+  .stamp-shapes { position: absolute; }
+  /* A small stamp has larger words for its size. */
+  @container (max-width: 270px) {
+    .stamps p { inset: 52% 18% 17.5%; }
+    .stamps b { font-size: max(14px, 8.2cqi); }
+    .stamps .year { --size: 6.2px; }
+  }
+  @container (max-width: 195px) {
+    .stamps .year { --size: 7px; }
+  }
+  @container (max-width: 165px) {
+    .stamps b { font-size: 13px; }
+  }
+  .pop .splash g { scale: 0; }
+  .pop .decal { scale: 0; translate: 0 40%; }
+  .pop.seen .splash g {
+    scale: 1;
+    transition: scale 0.45s var(--out) calc(var(--d, 0) * 38ms + 0.2s);
+  }
+  .pop.seen .decal {
+    scale: 1;
+    translate: 0;
+    transition:
+      scale 0.5s var(--out) calc(var(--d, 0) * 38ms + 0.26s),
+      translate 0.5s var(--out) calc(var(--d, 0) * 38ms + 0.26s);
   }
   #roast { background: var(--roast); color: var(--foam); padding-inline: 4vw max(7vw, 100px); }
   #roast > h2 { color: var(--caramel); padding-left: 2vw; --fs: 21vw; }
@@ -828,6 +878,7 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .links a { padding: 11px 11px; font-size: 16px; }
     .r1,
     .r2 { grid-template-columns: 1fr 1fr; padding-inline: 0; }
+    .stamps { margin-inline: -4vw -20px; }
   }
   @media (max-width: 859px) {
     .links { display: none; }
@@ -924,17 +975,13 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .s-wall li { padding: 13px 16px 12px; }
     .room { padding-inline: 18px; }
     .room > h2 + p { font-size: 18px; }
-    .stamps { margin: 36px -8px 0; }
-    .stamps li { width: 50%; }
+    .stamps { --li: 50%; gap: 26px 0; margin: 64px -10px 0; }
     #loyalty > h2 { --fs: 16.5vw; }
     #roast > h2 { --fs: 23vw; }
     #specials > h2 { --fs: 18.5vw; }
     .layer.l1 > h2 { --fs: 18.5vw; }
     #barista h2 { font-size: 22vw; }
     .facts li { width: 50%; }
-    .stamps b { font-size: 17px; }
-    .stamps span { font-size: 13px; }
-    .stamps li { padding: 0 27px; }
     #roast,
     #specials { padding-inline: 18px; }
     .facts { justify-content: center; margin-left: 0; }
@@ -1014,6 +1061,7 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     *::before,
     *::after { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
     .pop { scale: 1; rotate: var(--r, 0deg); }
+    .pop :is(.splash g, .decal) { scale: 1; translate: 0; }
     .bang b { opacity: 1; transform: translateY(calc(var(--y) * 0.016em)) rotate(var(--a)) scaleY(var(--sy)); }
     .hang { translate: 0; opacity: 1; }
     .receipt { clip-path: none; translate: 0; }
@@ -1053,6 +1101,7 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     }
     .scene > .rows.side { display: grid; margin-top: 14px !important; }
     .pop { scale: 1; rotate: var(--r, 0deg); }
+    .pop :is(.splash g, .decal) { scale: 1; translate: 0; }
     .bang b { opacity: 1; transform: translateY(calc(var(--y) * 0.016em)) rotate(var(--a)) scaleY(var(--sy)); }
     .hang { translate: 0; opacity: 1; }
     .receipt { clip-path: none; translate: 0; }

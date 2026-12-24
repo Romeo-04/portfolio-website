@@ -8,7 +8,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment } from "react";
+import { Fragment, type CSSProperties } from "react";
 import { Bang, CutoutPaper, Drip, Gauge, Rows, Wave, curly, inkOn, vars } from "@/components/front/pieces";
 import { champions } from "@/components/front/stage";
 import { PAPERS, baristaFacts, roastLines, tierNotes, type Paper } from "@/data/front-page";
@@ -27,7 +27,9 @@ import {
   type Project,
   type SkillTier,
 } from "@/data/portfolio";
+import { STAMP_LOGOS, type StampLogoName } from "@/data/stamp-logos";
 import { cutoutPath, scallop } from "@/lib/front/shapes";
+import { STAMP_RING, STICKER_EDGE, placeLogo, spray } from "@/lib/front/stamps";
 import { capital, inWords, orderStickers, stickerFor } from "@/lib/front/stickers";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -37,24 +39,104 @@ const handle = (url: string) => new URL(url).pathname.split("/").filter(Boolean)
 
 // ---------- Loyalty card: every other award is a stamp ----------------------
 
-const STAMP_PAPERS: readonly Paper[] = ["red", "ube", "honey", "pandan", "berry", "roast", "caramel"];
+/** The paper of each stamp, and the paper that splashes out of it. */
+const STAMP_PAPERS: readonly (readonly [stamp: Paper, splash: Paper])[] = [
+  ["red", "honey"],
+  ["ube", "berry"],
+  ["honey", "red"],
+  ["pandan", "lemon"],
+  ["berry", "ube"],
+  ["roast", "caramel"],
+  ["caramel", "ube"],
+];
 const STAMP_TILTS = [-7, 4, -3, 8, -5, 6];
+const LOGO_LEANS = [5, -7, 6, -6, 8, -4, -5];
+const SPLATS = [7, 38, 69, 100];
+
+/** The lower half of a circle in the middle of a stamp, from left to right. */
+const halfRing = (r: number) => `M${50 - r} 50A${r} ${r} 0 0 0 ${50 + r} 50`;
+
+/** Every shape that the stamps share, drawn once: sixteen copies would make the page much heavier. */
+function StampShapes() {
+  return (
+    <svg className="stamp-shapes" width="0" height="0" aria-hidden="true">
+      <defs>
+        <path id="stamp-paper" d={scallop(18, 46, 3.4)} />
+        {/* The line that a year stands on. It is outside the ring, so the ring meets the middle of the digits. */}
+        <path id="stamp-year" d={halfRing(STAMP_RING + 1.6)} />
+        {SPLATS.map((seed, i) => (
+          <path key={seed} id={`stamp-splat-${i}`} d={cutoutPath("splat", seed)} />
+        ))}
+        {Object.entries(STAMP_LOGOS).map(([name, { outline }]) => (
+          <path key={name} id={`stamp-edge-${name}`} d={outline} strokeLinejoin="round" />
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
+/** A logo cut out as a sticker, on the splash that throws it out of the stamp. */
+function StampSticker({ name, splash, index }: { name: StampLogoName; splash: Paper; index: number }) {
+  const { name: alt, size } = STAMP_LOGOS[name];
+  const [w, h] = size;
+  const lean = LOGO_LEANS[index % LOGO_LEANS.length];
+  const { left, top, width, height } = placeLogo(size, lean);
+  const middle = top + height / 2;
+  const edge = (2 * STICKER_EDGE * w) / width;
+  const place = { left: `${left}%`, top: `${top}%`, width: `${width}%`, height: `${height}%`, "--lean": `${lean}deg` };
+  return (
+    <>
+      <svg className="splash" viewBox="0 -30 100 82" aria-hidden="true">
+        <g fill={PAPERS[splash][0]}>
+          <use
+            href={`#stamp-splat-${index % SPLATS.length}`}
+            transform={`translate(50 ${middle.toFixed(2)}) rotate(${index * 47}) scale(0.72) translate(-50 -50)`}
+          />
+          {spray(index * 97 + 13, 7, middle).map(({ x, y, r }) => (
+            <circle key={x} cx={x} cy={y} r={r} />
+          ))}
+        </g>
+      </svg>
+      <span className="decal" style={place as CSSProperties}>
+        <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+          <use href={`#stamp-edge-${name}`} fill={PAPERS.foam[0]} stroke={PAPERS.foam[0]} strokeWidth={edge.toFixed(2)} />
+        </svg>
+        <Image src={`/front/stamps/${name}.webp`} width={Math.round(w * 4.4)} height={Math.round(h * 4.4)} alt={alt} unoptimized />
+      </span>
+    </>
+  );
+}
+
+/** Keeps a name with a hyphen, such as Start-A-Ton, on one line. */
+const whole = (text: string) =>
+  text.split(/(\S*-\S*)/).map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part));
 
 function Stamp({ award, index }: { award: Achievement; index: number }) {
+  const year = award.year.replace("A.Y. ", "");
   const n = STAMP_PAPERS.length;
-  const paper = STAMP_PAPERS[(index * 3 + Math.floor(index / n)) % n];
-  const style = vars({ "--t": inkOn(paper), "--r": `${STAMP_TILTS[index % STAMP_TILTS.length]}deg`, "--d": index % 8 });
+  const [paper, splash] = STAMP_PAPERS[(index * 3 + Math.floor(index / n)) % n];
+  const style = vars({ "--p": PAPERS[paper][0], "--t": inkOn(paper), "--r": `${STAMP_TILTS[index % STAMP_TILTS.length]}deg`, "--d": index % 8 });
   return (
     <li className="pop" style={style}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <path fill={PAPERS[paper][0]} d={scallop(18, 46, 3.4)} />
-        <circle cx="50" cy="50" r="39.5" fill="none" stroke={inkOn(paper)} strokeWidth="1" strokeDasharray="3 2.4" />
+        <use href="#stamp-paper" fill={PAPERS[paper][0]} />
+        <circle cx="50" cy="50" r={STAMP_RING} fill="none" stroke={inkOn(paper)} strokeWidth="1" strokeDasharray="3 2.4" />
       </svg>
-      <b>
-        {curly(award.title)}
-        {award.event && `, ${award.event}`}
-      </b>
-      <span>{award.year.replace("A.Y. ", "")}</span>
+      {award.logo && <StampSticker name={award.logo} splash={splash} index={index} />}
+      <p>
+        <b>
+          {award.event && <span className="rank">{curly(award.title)}, </span>}
+          {whole(award.event ?? curly(award.title))}
+        </b>
+      </p>
+      <svg className="year" viewBox="0 0 100 100" style={vars({ "--n": year.length })}>
+        <path d={halfRing(STAMP_RING)} />
+        <text textAnchor="middle">
+          <textPath href="#stamp-year" startOffset="50%">
+            {year}
+          </textPath>
+        </text>
+      </svg>
     </li>
   );
 }
@@ -66,6 +148,7 @@ function Loyalty() {
       <Drip color="#ff7fa8" seed={11} />
       <Bang lines={[capital(inWords(awards.length)), "more stamps"]} />
       <p>The rest of the wall of fame, from hackathons to the dean’s list.</p>
+      <StampShapes />
       <ul className="stamps">
         {awards.map((award, i) => (
           <Stamp key={`${award.title} ${award.event}`} award={award} index={i} />

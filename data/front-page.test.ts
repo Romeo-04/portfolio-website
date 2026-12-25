@@ -54,6 +54,15 @@ describe("front page copy", () => {
     expect(madeUp(copy, [project(slug), award])).toEqual([]);
   });
 
+  it("shows only awards that are in the entry of KitaKo, with the same place", () => {
+    const facts = project("kitako")!.description.join(" ");
+    const { event, wins } = stopCopy.kitako.awards;
+    expect(facts).toContain(`Won ${inWords(wins.length)} awards at ${event}`);
+    for (const { big, small } of wins) {
+      expect(facts).toContain(/^\d/.test(big) ? `${small} (${big} place)` : `${big} in ${small}`);
+    }
+  });
+
   it.each(Object.entries(stickerCopy))("uses only numbers from the source of the %s sticker", (slug, { line }) => {
     const source = project(slug) ?? repoNotes[slug.replace(/^repo-/, "")];
     expect(source, "a sticker needs a project or a repo note").toBeDefined();

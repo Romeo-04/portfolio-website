@@ -49,6 +49,8 @@ export interface StopCopy {
   headline: string;
   line: string;
   rows: readonly (readonly [label: string, value: string])[];
+  /** what the project won, as paper splats on the side of its ticket */
+  awards?: { event: string; wins: readonly { big: string; small: string; shape: Cutout; paper: Paper }[] };
   /** the link to the live project */
   open: string;
 }
@@ -74,6 +76,14 @@ export const stopCopy = {
       ["Search 11K photos", "353 ms"],
       ["Text encoder", "1.08 GB to 273 MB"],
     ],
+    awards: {
+      event: "CS Expo 2026",
+      wins: [
+        { big: "1st", small: "Most Innovative", shape: "splat", paper: "honey" },
+        { big: "3rd", small: "Overall Best Thesis", shape: "scallop", paper: "foam" },
+        { big: "Best Thesis", small: "Algorithms and Mobile Computing Optimization", shape: "burst", paper: "caramel" },
+      ],
+    },
     open: "See KitaKo",
   },
   kislap: {

@@ -535,6 +535,7 @@ export const projectsData: Project[] = [
     pitch:
       "Undergraduate thesis: an image search that runs entirely on an Android phone and answers Taglish queries as fairly as English ones.",
     description: [
+      "Won three awards at CS Expo 2026 as Team Stochastic4: Most Innovative (1st place), Overall Best Thesis (3rd place), and Best Thesis in Algorithms and Mobile Computing Optimization",
       "Led model evaluation on a 300-query human-annotated benchmark: LoRA fine-tuning on 109K Taglish images raised SigLIP-2 Recall@1 from 0.27 to 0.41 (+53%, Tukey p < .001) and mAP from 0.63 to 0.78; Filipino Recall@1 rose from 0.10 to 0.34 while English held steady",
       "Runs fully on the device: 353 ms average search over about 11K photos on a mid-range Android phone, with an HNSW index that is 4.2× faster than exhaustive search and returns the same top result",
       "Shrank the text encoder by 75%, from 1.08 GB to 273 MB, with INT8 quantization at 0.9996+ cosine similarity; chose HNSW over IVF-PQ, which was 91% smaller but lost about 55% of recall",

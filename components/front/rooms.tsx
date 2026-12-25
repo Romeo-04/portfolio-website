@@ -1,9 +1,9 @@
 // ============================================================
 // THE ROOMS
 // ============================================================
-// Everything below the stage: the other awards, the roast log, the rest of
-// the projects, the barista, the skills and the way to order. All of it is
-// plain HTML; lib/front/rooms.ts only makes it arrive with a bang.
+// Everything below the stage: the other awards, the roast log, the tutor, the
+// rest of the projects, the barista, the skills and the way to order. All of
+// it is plain HTML; lib/front/rooms.ts only makes it arrive with a bang.
 // ============================================================
 
 import Image from "next/image";
@@ -11,7 +11,7 @@ import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
 import { Bang, CutoutPaper, Drip, Gauge, Rows, Wave, curly, inkOn, vars } from "@/components/front/pieces";
 import { champions } from "@/components/front/stage";
-import { PAPERS, baristaFacts, roastLines, tierNotes, type Paper } from "@/data/front-page";
+import { PAPERS, baristaFacts, roastLines, tierNotes, tutorCopy, type Paper } from "@/data/front-page";
 import {
   aboutData,
   achievementsData,
@@ -169,6 +169,7 @@ const HANGS: readonly { lean: number; swing: number; paper: string }[] = [
   { lean: -1.8, swing: 1.2, paper: "#ffe14d" },
 ];
 const FIRST_RAIL = 3;
+const jobs = experienceData.filter((role) => role.title !== tutorCopy.role);
 
 function OrderTicket({ role, index }: { role: Experience; index: number }) {
   const hang = HANGS[index % HANGS.length];
@@ -202,15 +203,70 @@ function Roast() {
       <Drip color="#fff1da" seed={23} />
       <Bang lines={["Roast log"]} />
       <ol className="rail r1">
-        {experienceData.slice(0, FIRST_RAIL).map((role, i) => (
+        {jobs.slice(0, FIRST_RAIL).map((role, i) => (
           <OrderTicket key={role.title} role={role} index={i} />
         ))}
       </ol>
       <ol className="rail r2" start={FIRST_RAIL + 1}>
-        {experienceData.slice(FIRST_RAIL).map((role, i) => (
+        {jobs.slice(FIRST_RAIL).map((role, i) => (
           <OrderTicket key={role.title} role={role} index={FIRST_RAIL + i} />
         ))}
       </ol>
+    </section>
+  );
+}
+
+// ---------- Tutor: what a student says when it clicks ------------------------
+
+const SNAP_TILTS = [4, -6];
+
+function Tutor() {
+  const { title, quote, years, photos } = tutorCopy;
+  const role = experienceData.find((r) => r.title === tutorCopy.role)!;
+  return (
+    <section className="room" id="tutor">
+      <Drip color="#2a0f06" seed={41} />
+      <Bang lines={title} lang="fil" />
+      <div className="lesson">
+        <div className="say">
+          <blockquote>
+            {quote.before}
+            <span lang="fil">{quote.filipino}</span>
+            {quote.after}
+          </blockquote>
+          <div className="role">
+            <p className="years pop" style={vars({ "--r": "-8deg" })}>
+              <CutoutPaper shape="splat" paper="red" seed={69} />
+              <b>{years}</b>
+            </p>
+            <div>
+              <h3>{role.title}</h3>
+              <p>
+                {role.organization}
+                <br />
+                {role.period}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="snaps">
+          {photos.map(({ file, size, alt }, i) => (
+            <div key={file} className="pop" style={vars({ "--r": `${SNAP_TILTS[i]}deg`, "--d": i * 4 })}>
+              <Image src={`/front/tutor/${file}`} width={size[0]} height={size[1]} sizes="(max-width: 759px) 90vw, 330px" alt={alt} />
+            </div>
+          ))}
+        </div>
+        <div className="me pop">
+          <CutoutPaper shape="splat" paper="honey" seed={38} />
+          <Image
+            src="/front/tutor/portrait.webp"
+            width={342}
+            height={533}
+            sizes="(max-width: 759px) 270px, 400px"
+            alt={`${personalInfo.name} in the green FEU Tech polo shirt`}
+          />
+        </div>
+      </div>
     </section>
   );
 }
@@ -255,7 +311,7 @@ function Specials({ repos }: { repos: readonly Project[] }) {
   const projects = orderStickers([...projectsData.filter((p) => !p.featured), ...repos]);
   return (
     <section className="room" id="specials">
-      <Drip color="#2a0f06" seed={57} />
+      <Drip color="#07753f" seed={57} />
       <Bang lines={["Fresh from", "the oven"]} />
       <p>
         {capital(inWords(projects.length))} more projects. <span className="mouse">They peel off, so drag them around.</span>
@@ -393,6 +449,7 @@ export default function Rooms({ repos }: { repos: readonly Project[] }) {
     <>
       <Loyalty />
       <Roast />
+      <Tutor />
       <Specials repos={repos} />
       <Barista />
       <Ingredients />

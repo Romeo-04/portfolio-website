@@ -66,9 +66,9 @@ export function Gauge() {
 }
 
 /** A room's title, with its letters stretched away from the middle like the big words on the stage. */
-export function Bang({ lines }: { lines: readonly string[] }) {
+export function Bang({ lines, lang }: { lines: readonly string[]; lang?: string }) {
   return (
-    <h2 className="bang">
+    <h2 className="bang" lang={lang}>
       <span className="vh">{lines.join(" ")}</span>
       {lines.map((line, row) => (
         <span key={line} className="ln" aria-hidden="true">

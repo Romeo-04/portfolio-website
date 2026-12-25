@@ -35,6 +35,7 @@ export const stops = [
   ["wall", "Wall of fame"],
   ["loyalty", "Loyalty card"],
   ["roast", "Roast log"],
+  ["tutor", "Peer tutor"],
   ["specials", "Specials"],
   ["barista", "Barista"],
   ["ingredients", "Ingredients"],
@@ -176,7 +177,7 @@ export const championCopy: Record<string, ChampionCopy> = {
   },
 };
 
-/** The order tickets on the roast log, by title in experienceData. */
+/** The order tickets on the roast log, by title in experienceData. The tutor has a room instead. */
 export const roastLines: Record<string, readonly string[]> = {
   "Incoming IT Intern": ["Joining Global Business Services."],
   "Software Engineering Intern": [
@@ -193,6 +194,23 @@ export const roastLines: Record<string, readonly string[]> = {
   ],
   "Director for Academics": ["Ran review sessions, peer tutorials and institute competitions."],
 };
+
+/** The tutor's room. The quote is the owner's own, from the iCARE poster. */
+export const tutorCopy = {
+  /** the title in experienceData */
+  role: "Peer Tutor",
+  years: "3 years",
+  title: ["“Ohh, ganun", "pala yun”"],
+  quote: {
+    before: "I believe a good tutor asks questions, listens, and helps other students find the answer independently. Hearing a student say ‘",
+    filipino: "Ohh, ganun pala yun",
+    after: "’ is the best part of it.",
+  },
+  photos: [
+    { file: "table.webp", size: [792, 670], alt: "A tutoring session: three people around a table with open books" },
+    { file: "study.webp", size: [630, 452], alt: "Three people reading together at a round table" },
+  ],
+} as const;
 
 export interface StickerCopy {
   /** a shorter name, where the full title does not fit */

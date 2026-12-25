@@ -8,6 +8,7 @@ import {
   stickerCopy,
   stopCopy,
   stops,
+  tutorCopy,
 } from "@/data/front-page";
 import { aboutData, achievementsData, experienceData, personalInfo, projectsData } from "@/data/portfolio";
 import { repoNotes } from "@/data/repo-notes";
@@ -64,9 +65,16 @@ describe("front page copy", () => {
     expect(missing).toEqual([]);
   });
 
-  it("has lines for every role, with only the numbers of that role", () => {
-    expect(Object.keys(roastLines)).toEqual(experienceData.map((r) => r.title));
-    for (const role of experienceData) expect(madeUp(roastLines[role.title], role), role.title).toEqual([]);
+  it("has lines for every role but the tutor's, with only the numbers of that role", () => {
+    const jobs = experienceData.filter((r) => r.title !== tutorCopy.role);
+    expect(jobs).toHaveLength(experienceData.length - 1);
+    expect(Object.keys(roastLines)).toEqual(jobs.map((r) => r.title));
+    for (const role of jobs) expect(madeUp(roastLines[role.title], role), role.title).toEqual([]);
+  });
+
+  it("counts the tutor's years from the dates of that role", () => {
+    const [from, to] = experienceData.find((r) => r.title === tutorCopy.role)!.period.split(" – ").map(Number);
+    expect(tutorCopy.years).toBe(`${to - from} years`);
   });
 
   it("has a block for every championship that was won, and no other", () => {

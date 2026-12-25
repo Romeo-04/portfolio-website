@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import FrontPage from "@/components/front/front-page";
 import { champions } from "@/components/front/stage";
-import { championCopy, stops } from "@/data/front-page";
+import { championCopy, stops, tutorCopy } from "@/data/front-page";
 import {
   achievementsData,
   certificationsData,
@@ -73,6 +73,15 @@ describe("FrontPage", () => {
       expect(blocks[i]).toContain(`alt="${plain(photo.alt)}"`);
       expect(blocks[i].replace(/<[^>]+>/g, "")).toBe(`1st ${event}${plain(line)}`);
     });
+  });
+
+  it("says each role once: the tutor's in its own room, the others on the roast log", () => {
+    const room = (id: string) => html.split(`id="${id}">`)[1].split("</section>")[0];
+    expect(experienceData.map((r) => room("roast").split(`<h3>${r.title}</h3>`).length - 1)).toEqual(
+      experienceData.map((r) => (r.title === tutorCopy.role ? 0 : 1)),
+    );
+    expect(room("tutor")).toContain(`<h3>${tutorCopy.role}</h3>`);
+    for (const { alt } of tutorCopy.photos) expect(room("tutor")).toContain(`alt="${alt}"`);
   });
 
   it("ships the photos that the podium uses, and no others", () => {

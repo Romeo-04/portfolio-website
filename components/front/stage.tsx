@@ -23,6 +23,7 @@ import {
 } from "@/data/front-page";
 import { achievementsData, personalInfo, projectsData, type Achievement } from "@/data/portfolio";
 import { inWords } from "@/lib/front/stickers";
+import Trophies from "@/components/front/trophies";
 
 /** The three wins that fill the last scene. Every other award is a stamp on the loyalty card. */
 export const champions: readonly Achievement[] = achievementsData.filter((a) => a.title === "Champion").slice(0, 3);
@@ -144,6 +145,7 @@ export default function Stage() {
           </div>
           <Ticket slug="kitako">
             <Rows rows={stopCopy.kitako.rows} />
+            <Trophies {...stopCopy.kitako.awards} />
           </Ticket>
         </Scene>
 

@@ -210,7 +210,12 @@ export const SCENES: readonly Scene[] = [
     box: box(3, 12, 90, 36),
     phoneBoxes: [box(4, 10, 92, 14)],
     form: "three",
-    place: (v, zone) => (v.phone ? middle(zone(0.86)) : { x: -worldWidth(v) * 0.23, y: -1.5, h: Math.min(5.7, worldWidth(v) * 0.36) }),
+    // The podium takes the right side, so the picture stands in the corner that it leaves free.
+    place: (v, zone) => {
+      if (v.phone) return middle(zone(0.86));
+      const h = Math.min(3.05, worldWidth(v) * 0.3 - 1.9);
+      return { x: 0.25 + h * 0.68 - worldWidth(v) / 2, y: -2.1, h };
+    },
   },
   {
     id: "checkout",

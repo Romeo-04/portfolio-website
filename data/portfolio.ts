@@ -230,6 +230,16 @@ export const experienceData: Experience[] = [
       "Designed and implemented institute competitions while coordinating across multiple committees",
     ],
   },
+  {
+    title: "Peer Tutor",
+    organization: "iCARE, FEU Tech",
+    logos: ["feu"],
+    period: "2023 – 2026",
+    description: [
+      "Tutored fellow students for three years, since first year, at the iTamaraw Center for Academic Resources and Enrichment (iCARE)",
+      "Helps students find the answer on their own, by asking questions and listening",
+    ],
+  },
 ];
 
 // --- Projects ---

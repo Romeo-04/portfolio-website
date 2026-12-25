@@ -259,9 +259,9 @@ function Tutor() {
         <div className="me pop">
           <CutoutPaper shape="splat" paper="honey" seed={38} />
           <Image
-            src="/front/tutor/portrait.webp"
-            width={342}
-            height={533}
+            src="/front/tutor/portrait-1000.webp"
+            width={1000}
+            height={1558}
             sizes="(max-width: 759px) 270px, 400px"
             alt={`${personalInfo.name} in the green FEU Tech polo shirt`}
           />

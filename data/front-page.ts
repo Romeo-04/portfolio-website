@@ -217,8 +217,8 @@ export const tutorCopy = {
     after: "’ is the best part of it.",
   },
   photos: [
-    { file: "table.webp", size: [792, 670], alt: "A tutoring session: three people around a table with open books" },
-    { file: "study.webp", size: [630, 452], alt: "Three people reading together at a round table" },
+    { file: "table-960.webp", size: [960, 800], alt: "A tutoring session: three people around a table with open books" },
+    { file: "study-960.webp", size: [960, 689], alt: "Three people reading together at a round table" },
   ],
 } as const;
 

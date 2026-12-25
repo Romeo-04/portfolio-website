@@ -144,11 +144,36 @@ export const doorLines = {
   refused: "Already used. The door scanners catch duplicates, even offline.",
 } as const;
 
-/** What each championship was for, by event name in achievementsData. */
-export const championLines: Record<string, string> = {
-  "Philippine Junior Data Science Challenge": "Led Team DiagNodes to the title with EpiLag-PH.",
-  "National IT Skills Olympics": "Won the Quiz Bee.",
-  CyberXploit: "Won FEU Tech’s Capture-the-Flag competition.",
+/** One championship on the podium: what it was for, its block, and the people on top of it. */
+export interface ChampionCopy {
+  line: string;
+  paper: Paper;
+  /** the colour that drips down the block */
+  icing: Paper;
+  /** a cut-out photo in public/front/champions */
+  photo: { file: string; size: readonly [width: number, height: number]; alt: string };
+}
+
+/** The championships, by event name in achievementsData. */
+export const championCopy: Record<string, ChampionCopy> = {
+  "Philippine Junior Data Science Challenge": {
+    line: "Led Team DiagNodes to the title with EpiLag-PH.",
+    paper: "honey",
+    icing: "red",
+    photo: { file: "pjdsc.webp", size: [1000, 703], alt: "Team DiagNodes with the champion trophy and their certificates" },
+  },
+  "National IT Skills Olympics": {
+    line: "Won the Quiz Bee.",
+    paper: "foam",
+    icing: "pandan",
+    photo: { file: "nitso.webp", size: [900, 489], alt: "Five people from FEU Tech with the school flag and certificates" },
+  },
+  CyberXploit: {
+    line: "Won FEU Tech’s Capture-the-Flag competition.",
+    paper: "ube",
+    icing: "lemon",
+    photo: { file: "cyberxploit.webp", size: [1000, 317], alt: "Six people at the CyberXploit awarding" },
+  },
 };
 
 /** The order tickets on the roast log, by title in experienceData. */

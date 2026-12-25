@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   STAGE_STOPS,
   baristaFacts,
-  championLines,
+  championCopy,
   epilagKey,
   roastLines,
   stickerCopy,
@@ -69,9 +69,9 @@ describe("front page copy", () => {
     for (const role of experienceData) expect(madeUp(roastLines[role.title], role), role.title).toEqual([]);
   });
 
-  it("writes only about championships that were won", () => {
+  it("has a block for every championship that was won, and no other", () => {
     const won = achievementsData.filter((a) => a.title === "Champion").map((a) => a.event);
-    for (const event of Object.keys(championLines)) expect(won).toContain(event);
+    expect(Object.keys(championCopy)).toEqual(won);
   });
 
   it("counts all 86 provinces on the EpiLag map", () => {

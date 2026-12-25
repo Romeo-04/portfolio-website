@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import FrontPage from "@/components/front/front-page";
 import { champions } from "@/components/front/stage";
-import { stops } from "@/data/front-page";
+import { championCopy, stops } from "@/data/front-page";
 import {
   achievementsData,
   certificationsData,
@@ -63,6 +63,21 @@ describe("FrontPage", () => {
       expect(stamps[i]).toContain(`src="/front/stamps/${award.logo}.webp"`);
       expect(stamps[i]).toContain(`alt="${STAMP_LOGOS[award.logo!].name}"`);
     });
+  });
+
+  it("puts the photo, the place and the name of each championship on the podium", () => {
+    const blocks = html.split('data-scene="wall"')[1].split(/<\/?ol>/)[1].split("</li>").slice(0, -1);
+    expect(blocks).toHaveLength(champions.length);
+    champions.forEach(({ event }, i) => {
+      const { line, photo } = championCopy[event!];
+      expect(blocks[i]).toContain(`alt="${plain(photo.alt)}"`);
+      expect(blocks[i].replace(/<[^>]+>/g, "")).toBe(`1st ${event}${plain(line)}`);
+    });
+  });
+
+  it("ships the photos that the podium uses, and no others", () => {
+    const used = champions.map(({ event }) => championCopy[event!].photo.file);
+    expect(readdirSync("public/front/champions").sort()).toEqual(used.sort());
   });
 
   it("ships the logos that the stamps use, and no others", () => {

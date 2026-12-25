@@ -239,6 +239,8 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     height: 100vh;
     height: 100svh;
     overflow: hidden;
+    /* A phone that hides its address bar shows a strip under the pin. The podium goes on into it. */
+    overflow: clip visible;
     user-select: none;
     -webkit-user-select: none;
   }
@@ -495,13 +497,60 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     border-radius: 14px;
     padding: 20px 22px;
   }
-  .s-wall ol { --r: 0deg; right: max(8vw, 104px); bottom: 5vh; width: min(640px, 50vw); display: grid; gap: 12px; }
-  .s-wall li { background: var(--foam); padding: 18px 24px 17px; border-radius: 16px 22px 14px 24px; }
-  .s-wall li:nth-child(1) { rotate: -1.6deg; }
-  .s-wall li:nth-child(2) { rotate: 1.2deg; margin-left: 28px; margin-right: -10px; background: var(--honey); }
-  .s-wall li:nth-child(3) { rotate: -0.8deg; }
-  .s-wall h3 { font-size: clamp(21px, 2vw, 29px); }
-  .s-wall li p { margin-top: 5px; }
+  /*
+    The podium: the newest win in the middle, the second on the left, the third on
+    the right. The blocks rise from below the screen, then the people jump up
+    from behind the icing. --w is the width of the picture, as a share of its block.
+  */
+  .s-wall ol {
+    --r: 0deg;
+    --low: min(25vh, 22vw);
+    --high: min(29vh, 25vw);
+    right: max(8vw, 112px);
+    bottom: 0;
+    width: min(1200px, 65vw);
+    display: grid;
+    grid-template-columns: 1fr 1.06fr 1.27fr;
+    align-items: end;
+    translate: 0;
+    rotate: 0deg;
+  }
+  .s-wall li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    translate: 0 110%;
+    transition: translate 0.2s;
+  }
+  .s-wall li:nth-child(1) { --w: 123%; --d: 2; order: 2; z-index: 1; }
+  .s-wall li:nth-child(2) { --w: 102%; --d: 0; order: 1; align-items: flex-end; }
+  .s-wall li:nth-child(3) { --w: 102%; --d: 1; order: 3; align-items: flex-start; }
+  .s-wall.on li { translate: 0; transition: translate 0.55s var(--out) calc(0.25s + var(--d) * 90ms); }
+  .s-wall img {
+    width: min(var(--w), 62vh);
+    max-width: none;
+    height: auto;
+    margin-bottom: -8px;
+    translate: 0 60%;
+    transition: translate 0.2s;
+  }
+  .s-wall.on img { translate: 0; transition: translate 0.45s var(--out) calc(0.5s + var(--d) * 90ms); }
+  .s-wall li > div {
+    position: relative;
+    align-self: stretch;
+    min-height: var(--low);
+    padding: 46px 18px 18px;
+    border-radius: 20px 20px 0 0;
+    background: var(--p);
+    box-shadow: 0 130px 0 var(--p);
+    color: var(--t);
+    text-align: center;
+  }
+  .s-wall li:first-child > div { min-height: var(--high); }
+  .s-wall .drip { top: 0; height: 54px; z-index: 0; border-radius: 20px 20px 0 0; }
+  .s-wall h3 { position: relative; font-size: clamp(20px, 1.75vw, 27px); line-height: 1.04; text-wrap: balance; }
+  .s-wall h3 span { display: block; font-size: 50px; line-height: 1; margin-bottom: 6px; }
+  .s-wall li p { font-size: 16.5px; line-height: 1.25; margin-top: 7px; text-wrap: balance; }
 
   /* --- The rooms below the stage ----------------------------------------- */
   .room {
@@ -938,8 +987,7 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .finder { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(var(--tk, 306px) + 20px); height: auto; }
     .chips { justify-content: center; }
     .award { top: 24%; right: 16px; }
-    .s-wall ol { bottom: 16px; }
-    .s-wall li:nth-child(2) { margin: 0; }
+    .s-wall ol { bottom: 0; max-width: 780px; }
     #checkout { padding: 62vh 12px 24px; justify-content: center; }
     #checkout .gauge { left: 16px; top: 46vh; bottom: auto; }
     .receipt .ticket { left: 0; right: 0; bottom: 0; }
@@ -971,8 +1019,15 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .award { width: 100px; }
     .door { min-height: 2.7em; }
     .s-cs-expo-2026 .rows { font-size: 14px; }
-    .s-wall ol { gap: 8px; }
-    .s-wall li { padding: 13px 16px 12px; }
+    .s-wall ol { --low: 176px; --high: 228px; left: 8px; right: 8px; grid-template-columns: 0.94fr 1.02fr 1.4fr; }
+    .s-wall li:nth-child(1) { --w: 142%; }
+    .s-wall li:nth-child(2) { --w: 107%; }
+    .s-wall img { margin-bottom: -5px; }
+    .s-wall li > div { padding: 27px 6px 12px; border-radius: 12px 12px 0 0; }
+    .s-wall .drip { height: 30px; border-radius: 12px 12px 0 0; }
+    .s-wall h3 { font-size: 16px; }
+    .s-wall h3 span { font-size: 30px; margin-bottom: 4px; }
+    .s-wall li p { font-size: 13px; margin-top: 5px; }
     .room { padding-inline: 18px; }
     .room > h2 + p { font-size: 18px; }
     .stamps { --li: 50%; gap: 26px 0; margin: 64px -10px 0; }
@@ -1025,12 +1080,10 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .s-kitako .ticket,
     .s-kislap .ticket,
     .s-cs-expo-2026 .ticket,
-    .s-homestead .ticket,
-    .s-wall ol { bottom: 8px; width: 44vw; }
+    .s-homestead .ticket { bottom: 8px; width: 44vw; }
     .s-kislap .ticket { width: 52vw; }
     .s-kitako .ticket,
-    .s-cs-expo-2026 .ticket,
-    .s-wall ol { right: 4vw; }
+    .s-cs-expo-2026 .ticket { right: 4vw; }
     .ticket h2 { font-size: 20px; }
     .s-top h1 { font-size: 30px; }
     .ticket p { margin-top: 6px; font-size: 15px; line-height: 1.3; }
@@ -1045,10 +1098,13 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     .finder { top: auto; bottom: 8px; height: auto; }
     .chips { gap: 6px; }
     .chips button { font-size: 14px; padding: 10px 11px 9px; }
-    .s-wall ol { gap: 6px; }
-    .s-wall li { padding: 9px 16px 8px; }
-    .s-wall h3 { font-size: 18px; }
-    .s-wall li p { margin-top: 2px; font-size: 14px; line-height: 1.3; }
+    .s-wall ol { --low: 116px; --high: 136px; right: 4vw; width: 62vw; }
+    .s-wall li:nth-child(1) { --w: 110%; }
+    .s-wall li > div { padding: 24px 10px 10px; border-radius: 12px 12px 0 0; }
+    .s-wall .drip { height: 28px; border-radius: 12px 12px 0 0; }
+    .s-wall h3 { font-size: 16px; }
+    .s-wall h3 span { font-size: 26px; margin-bottom: 2px; }
+    .s-wall li p { margin-top: 3px; font-size: 13px; line-height: 1.2; }
   }
   @media (max-width: 369px) {
     .rows,
@@ -1100,6 +1156,9 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
       width: min(560px, 100%) !important;
     }
     .scene > .rows.side { display: grid; margin-top: 14px !important; }
+    .s-wall ol { width: min(900px, 100%) !important; }
+    .s-wall :is(li, img) { translate: 0; }
+    .s-wall li > div { box-shadow: none; }
     .pop { scale: 1; rotate: var(--r, 0deg); }
     .pop :is(.splash g, .decal) { scale: 1; translate: 0; }
     .bang b { opacity: 1; transform: translateY(calc(var(--y) * 0.016em)) rotate(var(--a)) scaleY(var(--sy)); }

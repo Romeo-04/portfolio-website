@@ -7,11 +7,13 @@
 // This file is the content, and it reads in order without any script.
 // ============================================================
 
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { Gauge, Rows, curly, vars } from "@/components/front/pieces";
+import { Drip, Gauge, Rows, inkOn, vars } from "@/components/front/pieces";
 import {
+  PAPERS,
   STAGE_STOPS,
-  championLines,
+  championCopy,
   doorLines,
   epilagKey,
   readLine,
@@ -69,6 +71,31 @@ function Scene({ slug, on = false, children }: { slug: string; on?: boolean; chi
     <article className={`scene s-${slug}${on ? " on" : ""}`} data-scene={slug}>
       {children}
     </article>
+  );
+}
+
+/** A block of the podium: the winners stand on its icing, and the award is written on its front. */
+function PodiumBlock({ win, index }: { win: Achievement; index: number }) {
+  const { line, paper, icing, photo } = championCopy[win.event!];
+  const [width, height] = photo.size;
+  return (
+    <li style={vars({ "--p": PAPERS[paper][0], "--t": inkOn(paper) })}>
+      <Image
+        src={`/front/champions/${photo.file}`}
+        width={width}
+        height={height}
+        alt={photo.alt}
+        sizes="(max-width: 759px) 48vw, 32vw"
+        fetchPriority="low"
+      />
+      <div>
+        <Drip color={PAPERS[icing][0]} seed={index * 53 + 11} />
+        <h3>
+          <span>1st</span> {win.event}
+        </h3>
+        <p>{line}</p>
+      </div>
+    </li>
   );
 }
 
@@ -191,11 +218,8 @@ export default function Stage() {
             Wall of fame: champion, {inWords(champions.length)} times in {champions[0].year}
           </h2>
           <ol>
-            {champions.map((win) => (
-              <li key={win.event}>
-                <h3>{win.event}</h3>
-                <p>{championLines[win.event ?? ""] ?? curly(win.description)}</p>
-              </li>
+            {champions.map((win, i) => (
+              <PodiumBlock key={win.event} win={win} index={i} />
             ))}
           </ol>
         </Scene>

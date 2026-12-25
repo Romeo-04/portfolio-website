@@ -588,6 +588,14 @@ body:has(.fp) .sheet-dialog { --accent: #c91c04; --accent-hover: #a51000; --ink:
     z-index: 2;
     pointer-events: none;
   }
+  /* The band stops growing at 190px, so a wider screen used to cut the longest drips off flat. Here
+     the paint only stretches sideways. tan(atan2()) turns two lengths into a plain number. */
+  @media (min-width: 1441px) {
+    @supports (scale: tan(atan2(100vw, 1440px)) 1) {
+      .room > .drip,
+      #checkout > .drip { width: 1440px; height: 190px; transform-origin: 0 0; scale: tan(atan2(100vw, 1440px)) 1; }
+    }
+  }
   .pop { scale: 0; rotate: calc(var(--r, 0deg) - 50deg); }
   .pop.seen {
     scale: 1;
